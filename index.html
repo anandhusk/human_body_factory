@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Food to Energy · The Human Body Factory</title>
+<meta name="description" content="An interactive, scroll-driven journey of food through the human body, imagined as a biological factory.">
+<!-- Optional enhancement: web fonts. The page falls back to system fonts when offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   1. DESIGN TOKENS
+   One colour per biological process, reused everywhere (diagram,
+   scenes, legends) so the visual language stays consistent.
+   ===================================================================== */
+:root{
+  --bg:#050b1f; --bg2:#0a1433; --panel:rgba(16,30,70,.55); --panel-solid:#0e1b40;
+  --line:rgba(120,170,255,.18); --text:#e9f0ff; --muted:#a8b6d8; --dim:#6f7fa8;
+  --cyan:#4de1ff; --violet:#9b7bff; --pink:#ff6fae;
+  --carb:#ffc94d;      /* glucose / carbohydrates */
+  --protein:#ff7aa8;   /* amino acids / proteins */
+  --fat:#ffa040;       /* fats / chylomicrons */
+  --fibre:#b98552;     /* fibre / undigested */
+  --blood:#ff4d5e;     /* oxygen-rich arterial blood */
+  --portal:#b06cff;    /* hepatic portal vein (nutrient-rich) */
+  --vein:#5d8bff;      /* venous return */
+  --lymph:#5cf2a0;     /* lymph / lacteals */
+  --bile:#a6e04a;      /* bile */
+  --acid:#e8ff5a;      /* gastric acid */
+  --water:#5ec8ff;
+  --co2:#aab6cc;
+  --urine:#ffe066;
+  --atp:#fff27a;
+  --nav-h:64px;
+  --radius:22px;
+  --font-head:"Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{ /* deep-space backdrop */
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(1200px 700px at 80% -10%,rgba(155,123,255,.18),transparent 60%),
+    radial-gradient(900px 600px at -10% 30%,rgba(77,225,255,.12),transparent 60%),
+    radial-gradient(800px 800px at 50% 120%,rgba(255,111,174,.10),transparent 60%),
+    linear-gradient(180deg,#050b1f 0%,#071230 50%,#050b1f 100%);}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;letter-spacing:-.01em}
+p{margin:.4em 0}
+button{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+
+/* =====================================================================
+   2. TOP NAVIGATION: journey progress bar + controls
+   ===================================================================== */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:rgba(5,11,31,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .5s ease}
+.topnav.show{transform:none}
+.brand{font-family:var(--font-head);font-weight:700;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.journey{flex:1;min-width:0;position:relative}
+.journey-track{position:absolute;left:0;right:0;bottom:-8px;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.journey-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width .25s linear}
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 11px;
+  font-size:12px;color:var(--muted);cursor:pointer;transition:all .3s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip .n{font-size:10px;opacity:.6}
+.chip:hover{color:var(--text);border-color:rgba(77,225,255,.5)}
+.chip.done{color:#cfe8ff;border-color:rgba(77,225,255,.3)}
+.chip.active{color:#04122e;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 18px rgba(77,225,255,.5);font-weight:600}
+.chip-sep{color:var(--dim);font-size:10px;align-self:center}
+.ctrl{display:flex;gap:8px}
+.btn-icon{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;height:38px;padding:0 12px;cursor:pointer;
+  display:flex;align-items:center;gap:8px;font-size:13px;transition:all .25s;white-space:nowrap}
+.btn-icon:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(77,225,255,.25)}
+.btn-icon svg{width:16px;height:16px}
+
+/* =====================================================================
+   3. HERO
+   ===================================================================== */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding:60px 6vw 40px;position:relative;overflow:hidden}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);
+  border:1px solid rgba(77,225,255,.3);padding:6px 14px;border-radius:999px;background:rgba(77,225,255,.06)}
+.hero h1{font-size:clamp(44px,7.2vw,104px);line-height:.95;font-weight:800;margin:22px 0 18px;
+  background:linear-gradient(100deg,#fff 10%,#9fe9ff 40%,#b9a4ff 70%,#ff9bc8 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 40px rgba(77,225,255,.18))}
+.hero h1 span{display:block}
+.hero-sub{font-size:clamp(17px,1.6vw,21px);color:var(--muted);max-width:520px}
+.cta{margin-top:34px;display:inline-flex;align-items:center;gap:14px;border:0;cursor:pointer;border-radius:999px;padding:18px 30px 18px 34px;
+  font-family:var(--font-head);font-weight:700;letter-spacing:.14em;font-size:15px;color:#04122e;
+  background:linear-gradient(100deg,var(--cyan),#8ff0ff 50%,var(--violet));position:relative;
+  box-shadow:0 10px 40px rgba(77,225,255,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .3s,box-shadow .3s}
+.cta::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(77,225,255,.5);animation:ctaPulse 2.4s ease-out infinite}
+.cta:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 50px rgba(77,225,255,.5)}
+.cta .arr{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#04122e;color:var(--cyan);align-items:center;justify-content:center;animation:bob 1.6s ease-in-out infinite}
+@keyframes ctaPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes bob{50%{transform:translateY(3px)}}
+.hero-meta{display:flex;gap:26px;margin-top:40px;flex-wrap:wrap}
+.hero-meta div{font-size:13px;color:var(--dim)}
+.hero-meta b{display:block;font-family:var(--font-head);font-size:22px;color:var(--text)}
+.hero-visual{position:relative;height:min(86vh,760px);display:flex;justify-content:center}
+.hero-visual svg{height:100%;width:auto;overflow:visible}
+.hero-tag{position:absolute;font-size:12px;padding:6px 12px;border-radius:10px;background:rgba(10,20,50,.8);border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap;transition:all .4s;opacity:.35}
+.hero-tag.on{opacity:1;color:#fff;border-color:var(--cyan);box-shadow:0 0 20px rgba(77,225,255,.3)}
+.scroll-hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-hint i{width:22px;height:36px;border:2px solid var(--dim);border-radius:12px;position:relative}
+.scroll-hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--cyan);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+
+/* =====================================================================
+   4. BODY DIAGRAM (shared by hero, sticky panel, mini strip, summary)
+   ===================================================================== */
+.body-svg .silhouette{fill:url(#bodyGrad);stroke:rgba(120,200,255,.35);stroke-width:1.2}
+.body-svg .organ{cursor:pointer;transition:opacity .5s,filter .5s;opacity:.38}
+.body-svg .organ:hover{opacity:.85}
+.body-svg .organ.active{opacity:1;filter:url(#glow)}
+.body-svg.dim-none .organ{opacity:.85}
+.body-svg .tract-bg{fill:none;stroke:rgba(255,190,120,.16);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.body-svg .tract-glow{fill:none;stroke:url(#tractGrad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.body-svg .vessel{fill:none;stroke-width:1.8;stroke-linecap:round;opacity:.12;transition:opacity .6s}
+.body-svg .vessel.on{opacity:.95;stroke-dasharray:3 7;animation:flowDash 1.1s linear infinite}
+.body-svg .vessel.lymphv.on{stroke-dasharray:2 4 6 4}
+@keyframes flowDash{to{stroke-dashoffset:-20}}
+.body-svg .v-artery{stroke:var(--blood)} .body-svg .v-portal{stroke:var(--portal)} .body-svg .v-vein{stroke:var(--vein)}
+.body-svg .v-lymph{stroke:var(--lymph)} .body-svg .v-co2{stroke:var(--co2)} .body-svg .v-urine{stroke:var(--urine)} .body-svg .v-bile{stroke:var(--bile)}
+.body-svg .token{pointer-events:none}
+.body-svg .num-marker{pointer-events:none;opacity:0;transition:opacity .4s}
+.body-svg.summary-mode .num-marker{opacity:1}
+.body-svg .num-marker.hl circle{fill:var(--cyan)}
+.body-svg .num-marker.hl text{fill:#04122e}
+
+/* =====================================================================
+   5. MAIN LAYOUT: sticky body panel + scrolling story
+   ===================================================================== */
+.layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:34px;padding:0 4vw 0 2.5vw;max-width:1560px;margin:0 auto}
+.aside{position:sticky;top:calc(var(--nav-h) + 14px);height:calc(100vh - var(--nav-h) - 28px);display:flex;flex-direction:column;gap:12px;
+  align-self:start;z-index:5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.diagram-card{flex:1;min-height:0;position:relative;padding:10px 10px 8px;display:flex;flex-direction:column}
+.diagram-card .diagram-holder{flex:1;min-height:0;display:flex;justify-content:center}
+.diagram-card .diagram-holder svg{height:100%;width:auto;max-width:100%}
+.diagram-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:2px 6px 0}
+.diagram-title .hintc{letter-spacing:0;text-transform:none}
+.now-label{margin:6px 4px 0;padding:8px 12px;border-radius:12px;background:rgba(77,225,255,.08);border:1px solid rgba(77,225,255,.25);font-size:13px;
+  display:flex;gap:8px;align-items:flex-start;min-height:42px}
+.now-label .pulse{flex:0 0 8px;height:8px;margin-top:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(77,225,255,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(77,225,255,0)}100%{box-shadow:0 0 0 0 rgba(77,225,255,0)}}
+.legend-mini{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--muted);padding:6px 6px 0}
+.legend-mini span{display:inline-flex;align-items:center;gap:5px}
+.legend-mini i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.dashboard{padding:12px 14px}
+.dash-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dash-head h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.badge{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,201,77,.5);color:var(--carb);background:rgba(255,201,77,.08);letter-spacing:.04em}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:7px 10px;min-width:0}
+.metric .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.metric .v{font-family:var(--font-head);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .4s}
+.metric.wide{grid-column:span 2}
+.prog{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .5s}
+.dash-food{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
+.dash-food select{flex:1;background:var(--panel-solid);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit}
+.dash-note{font-size:10px;color:var(--dim);margin-top:6px;line-height:1.35}
+
+/* Mobile strip (replaces the side panel on small screens) */
+.mobile-strip{display:none}
+
+.story{min-width:0;padding-bottom:40px}
+
+/* =====================================================================
+   6. SECTIONS / STAGES
+   ===================================================================== */
+.section-intro{padding:90px 0 30px;text-align:left}
+.eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.section-intro h2{font-size:clamp(30px,4vw,52px);margin:10px 0 10px;line-height:1.08}
+.section-intro p{color:var(--muted);max-width:680px;font-size:17px}
+
+.stage{position:relative;padding:70px 0 40px;min-height:90vh;border-top:1px solid rgba(255,255,255,.04)}
+.stage-head{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end;margin-bottom:22px}
+.stage-num{grid-row:span 2;font-family:var(--font-head);font-weight:800;font-size:clamp(56px,7vw,96px);line-height:.85;
+  color:transparent;-webkit-text-stroke:1.5px var(--accent,var(--cyan));opacity:.75}
+.stage-num small{display:block;font-size:11px;letter-spacing:.3em;-webkit-text-stroke:0;color:var(--accent,var(--cyan));margin-bottom:6px;font-weight:600}
+.stage h2{font-size:clamp(30px,3.6vw,48px);line-height:1.05}
+.dept{color:var(--accent,var(--cyan));font-weight:600;font-size:15px;letter-spacing:.02em}
+.analogy{display:inline-flex;align-items:center;gap:10px;margin:4px 0 18px;padding:8px 14px 8px 10px;border-radius:12px;font-size:14px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent,#4de1ff) 16%,transparent),transparent);border-left:3px solid var(--accent,var(--cyan))}
+.analogy svg{width:22px;height:22px;flex:0 0 22px}
+.scene-wrap{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent,#4de1ff) 14%,#0a1640) 0%,#081130 55%,#060d26 100%);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.scene-wrap::before{ /* factory floor grid */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(120,170,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,255,.07) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:radial-gradient(ellipse at center,#000 40%,transparent 85%);-webkit-mask-image:radial-gradient(ellipse at center,#000 40%,transparent 85%)}
+.scene{display:block;width:100%;height:auto;position:relative}
+.scene text{font-family:var(--font-body)}
+.scene .lbl{fill:#cfe0ff;font-size:13px;font-weight:500}
+.scene .lbl,.scene .lbl-s,.scene .lbl-b{paint-order:stroke;stroke:rgba(5,11,31,.8);stroke-width:3px;stroke-linejoin:round}
+.scene .lbl-s{fill:#9fb2dc;font-size:11px}
+.scene .lbl-b{fill:#fff;font-size:15px;font-weight:700;font-family:var(--font-head)}
+.scene-caption{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 18px;
+  border-top:1px solid var(--line);background:rgba(5,11,31,.55);min-height:48px}
+.scene-caption .cap{font-size:14px;position:relative;padding-left:18px;display:block}
+.scene-caption .cap::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--accent,var(--cyan));box-shadow:0 0 10px var(--accent,var(--cyan))}
+.scene-caption .cap b{color:var(--accent,var(--cyan))}
+.replay{flex:0 0 auto;border:1px solid var(--line);background:rgba(5,11,31,.7);border-radius:999px;padding:5px 12px;
+  font-size:12px;cursor:pointer;color:var(--muted);transition:all .25s}
+.replay:hover{color:#fff;border-color:var(--accent,var(--cyan))}
+.scene-toggles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tog{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px 6px 8px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:all .25s;color:var(--text)}
+.tog i{width:12px;height:12px;border-radius:50%}
+.tog[aria-pressed="false"]{opacity:.45}
+.tog:hover{border-color:rgba(255,255,255,.35)}
+
+.io{display:flex;align-items:stretch;gap:10px;margin:18px 0;flex-wrap:wrap}
+.io .box{flex:1;min-width:200px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.io .box .t{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.io .in .t{color:var(--cyan)} .io .out .t{color:var(--lymph)}
+.io .box ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.io .box li{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.io .arrow{display:flex;align-items:center;color:var(--dim)}
+.io .arrow svg{width:28px;height:28px}
+.content-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.explain{font-size:16.5px;color:#d7e2ff}
+.explain p:first-child{margin-top:0}
+.explain strong{color:#fff}
+.key{display:inline-block;margin-top:8px;padding:10px 14px;border-radius:12px;background:rgba(255,201,77,.07);border:1px solid rgba(255,201,77,.25);font-size:14.5px}
+.key b{color:var(--carb)}
+.facts{display:flex;flex-direction:column;gap:10px}
+.fact{padding:12px 14px 12px 44px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:14px;position:relative;color:#c9d6f5;
+  transition:transform .3s,border-color .3s}
+.fact:hover{transform:translateX(4px);border-color:color-mix(in srgb,var(--accent,#4de1ff) 50%,transparent)}
+.fact::before{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:6px;transform:rotate(45deg) scale(.7);
+  background:var(--accent,var(--cyan));box-shadow:0 0 12px var(--accent,var(--cyan))}
+.fact b{color:#fff}
+.meal-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(155,123,255,.12),rgba(155,123,255,.02));border:1px solid rgba(155,123,255,.3)}
+.meal-note .mi{flex:0 0 38px;height:38px;border-radius:12px;background:rgba(5,11,31,.6);display:flex;align-items:center;justify-content:center}
+.meal-note .mi svg{width:30px;height:30px}
+.meal-note .mt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c8b8ff;font-weight:700}
+.meal-note p{margin:2px 0 0;font-size:14.5px}
+.warnline{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px dashed rgba(255,111,174,.45);
+  background:rgba(255,111,174,.06);font-size:14px}
+.warnline b{color:var(--pink)}
+.term{border-bottom:1px dashed rgba(77,225,255,.6);cursor:help}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px}
+.legend i.dot{width:11px;height:11px;border-radius:50%}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--lymph) 0 5px,transparent 5px 8px)!important}
+.equation{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 4px;font-family:var(--font-head);font-size:15px}
+.equation span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.equation em{font-style:normal;color:var(--dim)}
+
+/* Section divider between digestion and kidney "plant" */
+.branch-banner{margin:40px 0 0;padding:26px 28px;border-radius:24px;border:1px solid rgba(255,224,102,.3);
+  background:linear-gradient(120deg,rgba(255,224,102,.08),rgba(93,139,255,.06));display:flex;gap:20px;align-items:center}
+.branch-banner svg{flex:0 0 64px;width:64px;height:64px}
+.branch-banner h3{font-size:20px;margin-bottom:4px}
+.branch-banner p{margin:0;color:var(--muted)}
+
+/* =====================================================================
+   7. FOOD SELECTOR
+   ===================================================================== */
+.food-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:20px}
+.food-card{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:20px;padding:16px 8px 12px;cursor:pointer;text-align:center;
+  transition:transform .3s,border-color .3s,background .3s,box-shadow .3s;position:relative}
+.food-card svg{width:64px;height:64px;display:block;margin:0 auto 6px;transition:transform .4s}
+.food-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3)}
+.food-card:hover svg{transform:scale(1.1) rotate(-4deg)}
+.food-card.sel{border-color:var(--violet);background:rgba(155,123,255,.12);box-shadow:0 10px 40px rgba(155,123,255,.25)}
+.food-card.sel::after{content:"✓";position:absolute;top:8px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--violet);color:#fff;font-size:12px;line-height:20px}
+.food-card b{font-family:var(--font-head);font-size:15px}
+.food-card small{display:block;color:var(--dim);font-size:11.5px}
+.food-detail{margin-top:18px;display:grid;grid-template-columns:1fr 1.2fr;gap:22px;padding:22px;border-radius:22px}
+.food-detail h3{font-size:24px;margin-bottom:6px}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:10px;font-size:13px}
+.bar{height:12px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:8px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.path-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.path-list li{display:grid;grid-template-columns:14px 1fr;gap:10px;font-size:14px;align-items:start}
+.path-list li i{width:12px;height:12px;border-radius:50%;margin-top:6px}
+
+/* =====================================================================
+   8. FINAL SUMMARY
+   ===================================================================== */
+.summary{padding:100px 4vw 60px;max-width:1500px;margin:0 auto}
+.summary-grid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:40px;align-items:start;margin-top:30px}
+.summary-body{position:sticky;top:calc(var(--nav-h) + 20px);height:min(80vh,720px);display:flex;justify-content:center;padding:14px}
+.summary-body svg{height:100%;width:auto}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:12px 16px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.025);cursor:pointer;transition:all .4s}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);
+  font-weight:700;background:rgba(255,255,255,.06);color:var(--muted);transition:all .4s}
+.steps li.hl{border-color:var(--sc,var(--cyan));background:color-mix(in srgb,var(--sc,#4de1ff) 12%,transparent);transform:translateX(6px)}
+.steps li.hl::before{background:var(--sc,var(--cyan));color:#04122e;box-shadow:0 0 18px var(--sc,var(--cyan))}
+.steps li span{font-size:15px}
+.steps li small{display:block;color:var(--dim);font-size:12.5px}
+.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.output{padding:24px;border-radius:22px;border:1px solid var(--line);position:relative;overflow:hidden;background:rgba(255,255,255,.03)}
+.output::before{content:"";position:absolute;inset:auto -40% -60% auto;width:220px;height:220px;border-radius:50%;background:var(--oc);opacity:.16;filter:blur(30px)}
+.output h3{font-size:20px;margin:12px 0 6px;color:var(--oc)}
+.output p{color:var(--muted);margin:0;font-size:14.5px}
+.output .route{margin-top:12px;font-size:12.5px;color:#d7e2ff}
+.output svg{width:44px;height:44px}
+.finale{margin:70px auto 0;max-width:980px;text-align:center;font-family:var(--font-head);font-size:clamp(24px,3vw,38px);line-height:1.3;font-weight:600}
+.finale span{background:linear-gradient(100deg,#9fe9ff,#b9a4ff,#ff9bc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.restart{display:block;margin:30px auto 0}
+footer{text-align:center;color:var(--dim);font-size:12.5px;padding:30px 20px 50px;max-width:880px;margin:0 auto}
+
+/* =====================================================================
+   9. POPOVERS: organ info panel + tooltips + map overlay
+   ===================================================================== */
+.tooltip{position:fixed;z-index:80;pointer-events:none;max-width:260px;padding:8px 12px;border-radius:10px;font-size:12.5px;
+  background:rgba(8,16,40,.96);border:1px solid rgba(77,225,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(4px);
+  transition:opacity .18s,transform .18s}
+.tooltip.show{opacity:1;transform:none}
+.organ-panel{position:fixed;z-index:90;right:24px;bottom:24px;width:min(380px,calc(100vw - 32px));padding:20px 22px;border-radius:22px;
+  background:rgba(9,18,46,.97);border:1px solid rgba(77,225,255,.35);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.organ-panel.show{transform:none;opacity:1;pointer-events:auto}
+.organ-panel .close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1}
+.organ-panel h3{font-size:22px;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+.organ-panel h3 i{width:14px;height:14px;border-radius:50%}
+.organ-panel .role{color:var(--cyan);font-size:13px;margin-bottom:10px}
+.organ-panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px}
+.organ-panel dt{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding-top:3px}
+.organ-panel dd{margin:0}
+.organ-panel .ofact{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,201,77,.08);border:1px solid rgba(255,201,77,.25);font-size:13.5px}
+.organ-panel .go{margin-top:12px}
+.map-backdrop{position:fixed;inset:0;background:rgba(2,6,18,.7);z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}
+.map-backdrop.show{opacity:1;pointer-events:auto}
+
+/* =====================================================================
+   10. REVEAL + PAUSE + REDUCED MOTION
+   ===================================================================== */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+body.paused *, body.paused *::before, body.paused *::after{animation-play-state:paused!important}
+.paused-flag{display:none;font-size:11px;color:var(--carb)}
+body.paused .paused-flag{display:inline}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .cta::after,.scroll-hint i::after{animation:none}
+}
+
+/* =====================================================================
+   11. RESPONSIVE
+   ===================================================================== */
+@media (max-width:1180px){
+  .layout{grid-template-columns:300px 1fr;gap:24px}
+  .content-grid{grid-template-columns:1fr}
+  .food-grid{grid-template-columns:repeat(3,1fr)}
+  .brand span.full{display:none}
+}
+@media (max-width:900px){
+  :root{--nav-h:56px}
+  .topnav{padding:0 10px;gap:8px}
+  .brand{display:none}
+  .btn-icon .lbl{display:none}
+  .hero{grid-template-columns:1fr;padding:90px 6vw 70px;text-align:center;gap:10px}
+  .hero-sub{margin:0 auto}
+  .hero-meta{justify-content:center}
+  .hero-visual{height:56vh;order:-1}
+  .hero-tag{display:none}
+  .layout{grid-template-columns:1fr;padding:0 16px}
+  .aside{display:none}
+  /* full-screen map overlay when opened from mobile strip */
+  .aside.open{display:flex;position:fixed;inset:calc(var(--nav-h) + 8px) 10px 10px 10px;height:auto;z-index:70}
+  .mobile-strip{display:flex;position:sticky;top:var(--nav-h);z-index:20;margin:0 -16px;padding:8px 14px;gap:12px;align-items:center;
+    background:rgba(5,11,31,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .mobile-strip .mini{height:76px;flex:0 0 auto}
+  .mobile-strip .mini svg{height:76px;width:auto}
+  .mobile-strip .ms-text{flex:1;min-width:0}
+  .mobile-strip .ms-stage{font-family:var(--font-head);font-weight:700;font-size:15px}
+  .mobile-strip .ms-act{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mobile-strip .prog{margin-top:6px}
+  .stage{padding:50px 0 30px;min-height:auto}
+  .stage-head{grid-template-columns:1fr}
+  .stage-num{grid-row:auto;font-size:54px}
+  .food-detail{grid-template-columns:1fr;padding:18px}
+  .summary-grid{grid-template-columns:1fr}
+  .summary-body{position:relative;top:0;height:60vh}
+  .outputs{grid-template-columns:1fr}
+  .organ-panel{right:16px;left:16px;bottom:16px;width:auto}
+  .scene-caption{padding:8px 10px 8px 12px}
+  .scene-caption .cap{font-size:12.5px}
+  .htag{display:none}
+  .branch-banner{flex-direction:column;text-align:center}
+}
+@media (max-width:520px){
+  .food-grid{grid-template-columns:repeat(2,1fr)}
+  .chip{padding:4px 9px;font-size:11px}
+  .chip .n{display:none}
+  .io .arrow{transform:rotate(90deg);width:100%;justify-content:center}
+  .bar-row{grid-template-columns:86px 1fr 40px}
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<!-- ============ TOP NAV: journey progress + controls ============ -->
+<header class="topnav" id="topnav">
+  <div class="brand"><i class="dot"></i><span class="full">Body Factory</span></div>
+  <nav class="journey" aria-label="Journey stages">
+    <div class="chips" id="chips"></div>
+    <div class="journey-track"><div class="journey-fill" id="journeyFill"></div></div>
+  </nav>
+  <div class="ctrl">
+    <button class="btn-icon" id="playBtn" aria-pressed="false" title="Pause / resume animations">
+      <svg viewBox="0 0 16 16" id="playIcon"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+      <span class="lbl" id="playLbl">Pause</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-copy reveal in">
+    <span class="hero-kicker">An interactive biology factory tour</span>
+    <h1><span>FROM FOOD</span><span>TO ENERGY</span></h1>
+    <p class="hero-sub">Discover how your body transforms your meal into the fuel that keeps you alive.</p>
+    <button class="cta" id="startBtn">START THE JOURNEY <span class="arr">↓</span></button>
+    <div class="hero-meta">
+      <div><b>10</b>digestive departments</div>
+      <div><b>3</b>transport networks</div>
+      <div><b>2</b>waste-removal systems</div>
+    </div>
+  </div>
+  <div class="hero-visual" id="heroVisual" aria-label="Animated body diagram: a burger travels from the mouth through the digestive tract"></div>
+  <div class="scroll-hint" aria-hidden="true"><i></i>Scroll</div>
+</section>
+
+<!-- ============ MAIN: sticky body diagram + story ============ -->
+<div class="layout" id="layout">
+  <aside class="aside" id="aside" aria-label="Body map and factory dashboard">
+    <div class="panel diagram-card">
+      <div class="diagram-title"><span>Body map</span><span class="hintc" id="mapHint">Tap an organ for details</span>
+        <button class="btn-icon" id="closeMap" style="display:none;height:30px" aria-label="Close map">✕</button></div>
+      <div class="diagram-holder" id="asideDiagram"></div>
+      <div class="legend-mini">
+        <span><i style="background:var(--blood)"></i>Arteries</span>
+        <span><i style="background:var(--portal)"></i>Portal vein</span>
+        <span><i style="background:var(--vein)"></i>Veins</span>
+        <span><i style="background:repeating-linear-gradient(90deg,var(--lymph) 0 4px,transparent 4px 6px)"></i>Lymph</span>
+        <span><i style="background:var(--co2)"></i>CO₂</span>
+        <span><i style="background:var(--urine)"></i>Urine</span>
+      </div>
+      <div class="now-label"><i class="pulse"></i><span id="nowLabel">Scroll to start the tour.</span></div>
+    </div>
+    <div class="panel dashboard" aria-live="polite">
+      <div class="dash-head"><h4>Factory dashboard</h4><span class="badge" title="These values are educational illustrations, not live measurements">Illustrative</span></div>
+      <div class="dash-grid">
+        <div class="metric wide"><div class="k">Journey progress</div><div class="v" id="dProg">0%</div><div class="prog"><i id="dProgBar"></i></div></div>
+        <div class="metric"><div class="k">Current department</div><div class="v" id="dOrgan">Not started</div></div>
+        <div class="metric"><div class="k">Processing now</div><div class="v" id="dProc">Waiting</div></div>
+        <div class="metric wide"><div class="k">Nutrient focus (your meal)</div><div class="v" id="dNutr">-</div></div>
+        <div class="metric"><div class="k">Typical pH here</div><div class="v" id="dPh">-</div></div>
+        <div class="metric"><div class="k">Typical time here</div><div class="v" id="dTime">-</div></div>
+      </div>
+      <div class="dash-food"><label for="dashFood">Meal:</label><select id="dashFood"></select></div>
+      <div class="dash-note">pH and timing are typical textbook ranges that vary between people and meals. Nothing here is a real-time measurement.</div>
+    </div>
+  </aside>
+
+  <main class="story" id="story">
+    <!-- Mobile replacement for the side panel -->
+    <div class="mobile-strip" id="mobileStrip">
+      <button class="mini" id="miniDiagram" aria-label="Open the full body map" style="background:none;border:0;padding:0;cursor:pointer"></button>
+      <div class="ms-text">
+        <div class="ms-stage" id="msStage">Choose your meal</div>
+        <div class="ms-act" id="msAct">Scroll to follow the food.</div>
+        <div class="prog"><i id="msProg"></i></div>
+      </div>
+      <button class="btn-icon" id="openMap" style="height:34px">Map</button>
+    </div>
+
+    <!-- Food selector -->
+    <section class="section-intro" id="s-food" data-stage="food">
+      <div class="reveal">
+        <div class="eyebrow">Step 0 · Choose your raw material</div>
+        <h2>What are we eating today?</h2>
+        <p>The factory route is the same for every meal, but what gets broken down, and how, depends on the food. Pick one and every department below will tell you what happens to <em>your</em> meal.</p>
+      </div>
+      <div class="food-grid reveal" id="foodGrid" role="radiogroup" aria-label="Choose a food"></div>
+      <div class="panel food-detail reveal" id="foodDetail"></div>
+    </section>
+
+    <!-- Stages are generated from data in the script below -->
+    <div id="stages"></div>
+  </main>
+</div>
+
+<!-- ============ FINAL SUMMARY ============ -->
+<section class="summary" id="s-summary" data-stage="summary">
+  <div class="reveal">
+    <div class="eyebrow">Final report</div>
+    <h2 style="font-size:clamp(34px,4.6vw,60px);line-height:1.05;margin-top:10px">What happened to the meal?</h2>
+    <p style="color:var(--muted);max-width:720px;font-size:17px">Every pathway, running at once. Hover or tap a step to light it up on the body.</p>
+  </div>
+  <div class="summary-grid">
+    <div class="panel summary-body" id="summaryDiagram"></div>
+    <div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+  <div class="outputs">
+    <div class="output reveal" style="--oc:var(--carb)">
+      <svg viewBox="0 0 44 44"><polygon points="22,4 38,13 38,31 22,40 6,31 6,13" fill="none" stroke="var(--carb)" stroke-width="3"/><circle cx="22" cy="22" r="6" fill="var(--carb)"/></svg>
+      <h3>Useful nutrients</h3><p>Used for energy, growth and repair.</p>
+      <div class="route">Small intestine → blood &amp; lymph → liver → cells</div>
+    </div>
+    <div class="output reveal" style="--oc:var(--fibre)">
+      <svg viewBox="0 0 44 44"><path d="M8 30c0-8 6-10 10-10s4-8 10-8 8 6 8 10-2 12-14 12S8 36 8 30z" fill="var(--fibre)"/></svg>
+      <h3>Digestive waste</h3><p>Undigested material and gut bacteria, removed through bowel movements.</p>
+      <div class="route">Large intestine → rectum → anus</div>
+    </div>
+    <div class="output reveal" style="--oc:var(--urine)">
+      <svg viewBox="0 0 44 44"><circle cx="14" cy="16" r="6" fill="var(--co2)"/><circle cx="30" cy="14" r="4" fill="var(--co2)"/><path d="M22 22c-6 8-8 11-8 14a8 8 0 0016 0c0-3-2-6-8-14z" fill="var(--urine)"/></svg>
+      <h3>Metabolic waste</h3><p>Made by cells as they work: CO₂, urea and more.</p>
+      <div class="route">Lungs (CO₂) · Kidneys (urea, excess salts &amp; water) · other normal excretion</div>
+    </div>
+  </div>
+  <p class="finale reveal"><span>Your body is not just consuming food. It is continuously processing, transforming, distributing and recycling resources to keep you alive.</span></p>
+  <button class="cta restart" id="restartBtn">TAKE THE JOURNEY AGAIN <span class="arr">↑</span></button>
+</section>
+
+<footer>
+  Educational simplification. Organ sizes, colours and particle counts are stylised for clarity; ranges such as pH and timing are typical values that vary between people. This is not medical advice.
+</footer>
+
+<!-- Shared popovers -->
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<div class="map-backdrop" id="mapBackdrop"></div>
+<div class="organ-panel" id="organPanel" role="dialog" aria-modal="false" aria-labelledby="opName">
+  <button class="close" id="opClose" aria-label="Close">×</button>
+  <div class="eyebrow" id="opDept">Department</div>
+  <h3 id="opName"><i></i><span></span></h3>
+  <div class="role" id="opRole"></div>
+  <dl>
+    <dt>Main job</dt><dd id="opFn"></dd>
+    <dt>In</dt><dd id="opIn"></dd>
+    <dt>Out</dt><dd id="opOut"></dd>
+  </dl>
+  <div class="ofact" id="opFact"></div>
+  <button class="btn-icon go" id="opGo">Go to this department →</button>
+</div>
+
+<!-- Shared SVG definitions (filters & gradients used by every diagram) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBig" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b3170" stop-opacity=".55"/><stop offset="1" stop-color="#0c1a44" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="tractGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb86b"/><stop offset=".5" stop-color="#ff7aa8"/><stop offset="1" stop-color="#b98552"/>
+    </linearGradient>
+    <radialGradient id="cellGrad" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#2a3f8f" stop-opacity=".75"/><stop offset="1" stop-color="#121f52" stop-opacity=".55"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4f86"/><stop offset="1" stop-color="#1a2752"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script>
+/* =======================================================================
+   THE HUMAN BODY FACTORY
+   -----------------------------------------------------------------------
+   Architecture (all vanilla JS, no dependencies):
+     1. DATA      foods, stages, organs, summary steps
+     2. BODY SVG  one generator for the anatomical diagram (hero, side
+                  panel, mobile strip, final summary all reuse it)
+     3. ENGINE    small helpers + a particle "route" system + a scene
+                  loop driven by requestAnimationFrame. Scenes only run
+                  while visible (IntersectionObserver) and not paused.
+     4. SCENES    one function per factory department
+     5. UI        navigation, dashboard, food selector, organ panel,
+                  tooltips, play/pause, reduced motion
+   ======================================================================= */
+'use strict';
+
+/* ------------------------------------------------------------------ */
+/* 1. DATA                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Approximate share of food energy (kcal) from each macronutrient for a
+   typical portion. Rounded, illustrative values from standard food
+   composition tables. */
+const FOODS = {
+  rice:{name:'Rice',sub:'cooked white rice',carb:89,protein:9,fat:2,
+    tags:['Mostly starch','Low fibre','~70% water (cooked)'],
+    colors:['#f4efe1','#e9e1c9','#fffaf0'],
+    focus:'Starch → maltose → glucose',
+    summary:'Rice is mainly <b>starch</b>, a long chain of glucose units. Digestion snips it apart until single glucose molecules can be absorbed.',
+    notes:{
+      mouth:'Salivary amylase starts cutting rice starch into shorter sugars right away. Chew a grain long enough and it begins to taste slightly sweet.',
+      oesophagus:'Soft, moist rice forms an easy bolus that peristalsis moves down in seconds.',
+      stomach:'Starch-heavy meals tend to leave the stomach relatively quickly. Stomach acid soon stops salivary amylase; the little protein in rice meets pepsin.',
+      liver:'After absorption, glucose from the rice arrives here first. The liver stores some as glycogen and releases the rest into general circulation.',
+      gallpanc:'Pancreatic amylase takes over starch digestion. Very little fat means little bile is needed.',
+      small:'Brush-border enzymes finish the job: maltose → glucose. Glucose is absorbed into capillaries.',
+      blood:'A rice meal raises blood glucose; insulin from the pancreas helps cells take it up.',
+      cells:'Glucose from rice is a ready fuel for brain and muscle cells to make ATP.',
+      large:'Rice leaves little residue, but a small amount of "resistant starch" feeds gut bacteria.',
+      rectum:'Low-fibre meals produce relatively little stool bulk.',
+      kidney:'Rice contains little protein, so it adds relatively little urea for the kidneys to clear.'}},
+  chicken:{name:'Chicken',sub:'grilled breast',carb:0,protein:80,fat:20,
+    tags:['Mostly protein','Some fat','No fibre'],
+    colors:['#e8b07a','#d99a5f','#f2c896'],
+    focus:'Protein → peptides → amino acids',
+    summary:'Chicken breast is mostly <b>protein</b>: long chains of amino acids. Pepsin starts the cutting in the stomach; pancreatic enzymes finish it.',
+    notes:{
+      mouth:'There is no starch to work on, so digestion here is almost entirely mechanical: teeth shred the muscle fibres.',
+      oesophagus:'Well-chewed chicken moves down as a firm bolus, pushed by peristalsis.',
+      stomach:'This is where chicken digestion really begins: acid unfolds the proteins and pepsin cuts them into peptides.',
+      liver:'Absorbed amino acids reach the liver first. Extra amino acids are broken down here and their nitrogen is turned into urea.',
+      gallpanc:'Pancreatic proteases (like trypsin) continue cutting peptides. Bile helps with the chicken\'s fat.',
+      small:'Peptides are cut into amino acids and small peptides, which are absorbed into capillaries.',
+      blood:'Amino acids travel to muscles and other tissues to build and repair proteins.',
+      cells:'Cells link amino acids into new proteins; some can also be used for energy.',
+      large:'Almost all chicken protein is absorbed before reaching here, so little residue remains.',
+      rectum:'With no fibre, a chicken-only meal adds little bulk to stool.',
+      kidney:'Protein-rich meals generate more urea (from amino-acid nitrogen), which the kidneys filter out.'}},
+  egg:{name:'Egg',sub:'boiled egg',carb:2,protein:35,fat:63,
+    tags:['Protein + fat','Vitamins A, D, B12','No fibre'],
+    colors:['#fff6df','#ffd24a','#ffe58a'],
+    focus:'Protein → amino acids · Fat → fatty acids',
+    summary:'An egg is about one-third <b>protein</b> and two-thirds <b>fat</b> by energy. Both pathways (blood and lymph) get busy.',
+    notes:{
+      mouth:'Teeth break up the egg; there is no starch for salivary amylase to work on.',
+      oesophagus:'Peristalsis carries the soft bolus to the stomach in a few seconds.',
+      stomach:'Pepsin starts on egg proteins. Fat slows stomach emptying a little, so the meal stays longer.',
+      liver:'Amino acids arrive via the portal vein; fat-soluble vitamins (A, D) can be stored in the liver.',
+      gallpanc:'The yolk\'s fat triggers the gallbladder to squeeze bile; pancreatic lipase is essential here.',
+      small:'Bile emulsifies yolk fat, lipase splits it, and most of it is packed into chylomicrons that enter lacteals.',
+      blood:'Amino acids travel in blood; fat-derived chylomicrons travel first in lymph, then join the blood.',
+      cells:'Fatty acids can be burned in mitochondria for ATP or used to build cell membranes.',
+      large:'Very little egg material reaches the colon.',
+      rectum:'Low residue: an egg contributes little stool bulk.',
+      kidney:'Egg protein adds some urea for the kidneys to remove.'}},
+  apple:{name:'Apple',sub:'fresh, with skin',carb:95,protein:2,fat:3,
+    tags:['Simple sugars','Fibre (pectin)','~85% water'],
+    colors:['#e94b3c','#f6e7b0','#9bd36a'],
+    focus:'Sugars (fructose, glucose) + fibre',
+    summary:'Apples are mostly <b>water</b> and <b>simple sugars</b>, plus <b>fibre</b> that we cannot digest but gut bacteria can partly ferment.',
+    notes:{
+      mouth:'Chewing bursts the apple\'s cells and releases juice. Its sugars are already small, so amylase has little to do.',
+      oesophagus:'The juicy bolus slides down, still pushed by muscle, not by gravity.',
+      stomach:'Watery, low-fat foods leave the stomach fairly quickly. Fibre stays undigested.',
+      liver:'Fructose from the apple is processed mainly by the liver; glucose is regulated here too.',
+      gallpanc:'Little fat or protein, so the pancreas and gallbladder have an easy shift.',
+      small:'Simple sugars are absorbed into capillaries. Fibre (pectin, cellulose) passes on undigested.',
+      blood:'Sugars are carried to the liver first, then on to cells for energy.',
+      cells:'Glucose is used by cells to make ATP.',
+      large:'Here the apple really matters: fibre feeds gut bacteria, which ferment pectin into short-chain fatty acids.',
+      rectum:'Fibre holds water and adds bulk, helping stool move smoothly.',
+      kidney:'The apple\'s extra water is balanced by the kidneys, which adjust how much urine you make.'}},
+  bread:{name:'Bread',sub:'white loaf',carb:75,protein:14,fat:11,
+    tags:['Starch','Some protein (gluten)','Some fibre'],
+    colors:['#d9a35b','#f0d6a2','#c4863f'],
+    focus:'Starch → glucose · gluten → amino acids',
+    summary:'Bread is mostly <b>starch</b> with some <b>protein</b> (gluten) and a little fat.',
+    notes:{
+      mouth:'Salivary amylase starts on the starch immediately; bread softens quickly into a bolus.',
+      oesophagus:'Peristalsis pushes the bolus down in about 5 to 10 seconds.',
+      stomach:'Pepsin begins on gluten proteins while the starch waits for the small intestine.',
+      liver:'Absorbed glucose and amino acids are processed and balanced here.',
+      gallpanc:'Pancreatic amylase and proteases continue the work; bicarbonate neutralises the acid.',
+      small:'Starch becomes glucose; gluten becomes amino acids and small peptides; both enter capillaries.',
+      blood:'Glucose and amino acids are carried away, first through the liver.',
+      cells:'Glucose fuels ATP production; amino acids build proteins.',
+      large:'The small amount of fibre and resistant starch is fermented by bacteria.',
+      rectum:'Fibre content (higher in wholemeal bread) affects stool bulk.',
+      kidney:'Moderate protein → moderate urea for the kidneys to clear.'}},
+  burger:{name:'Burger',sub:'beef patty in a bun',carb:35,protein:22,fat:43,
+    tags:['Mixed meal','Starch (bun)','Protein + fat (patty)'],
+    colors:['#d59a4f','#6b3b22','#6cc04a','#e0453a'],
+    focus:'Starch + protein + fat, all at once',
+    summary:'A burger is a <b>mixed meal</b>: starch from the bun, protein and fat from the patty. Every department works on it.',
+    notes:{
+      mouth:'Teeth crush bun, patty and salad together; amylase starts on the bun\'s starch.',
+      oesophagus:'A mixed bolus travels down, pushed by waves of muscle contraction.',
+      stomach:'Pepsin attacks the meat protein. The fat slows stomach emptying, so a burger feels filling for longer.',
+      liver:'Glucose and amino acids arrive via the portal vein; the liver balances them before they reach the body.',
+      gallpanc:'Plenty of fat: the gallbladder squeezes out bile and the pancreas sends lipase, amylase and proteases.',
+      small:'All three nutrient streams run: glucose and amino acids into capillaries, fats via chylomicrons into lacteals.',
+      blood:'Blood and lymph both carry nutrients from this meal.',
+      cells:'Cells get glucose, fatty acids and amino acids: fuel plus building blocks.',
+      large:'Salad fibre and any undigested residue feed gut bacteria; water is recovered.',
+      rectum:'What is left (fibre, bacteria, cells shed from the gut) forms stool.',
+      kidney:'Protein from the patty adds urea; salt from the meal is balanced by the kidneys.'}}
+};
+
+/* Factory stages in journey order. `nav` groups them into the progress
+   bar. `organs` light up on the body map; `flows` animate vessels;
+   `token` says where the food marker sits on the digestive tract. */
+const STAGES = [
+  {id:'mouth',nav:'Mouth',num:'01',name:'Mouth',dept:'Raw Material Entry & Initial Processing',accent:'#ffb86b',
+    analogy:'Raw material receiving and crushing department',organs:['mouth'],flows:[],token:'mouth',
+    process:'Chewing + saliva',ph:'≈ 6.5–7.5',time:'secs – 1 min',
+    now:'Mouth: teeth crush food while saliva starts digesting starch.',
+    in:['Whole food','Saliva'],out:['Soft bolus','Starch partly broken'],
+    explain:'<p>Digestion begins the moment you bite. <strong>Mechanical digestion</strong>: teeth cut and grind food into smaller pieces, giving enzymes more surface to work on. <strong>Chemical digestion</strong>: saliva contains <span class="term" data-tip="An enzyme that breaks starch into shorter sugars like maltose.">salivary amylase</span>, which starts breaking starch apart.</p><p>The tongue mixes everything into a soft, slippery ball called a <span class="term" data-tip="A rounded, moist mass of chewed food ready to be swallowed.">bolus</span>, then pushes it back for swallowing.</p>',
+    key:'Digestion here is both <b>mechanical</b> (teeth) and <b>chemical</b> (saliva enzymes).',
+    facts:['You produce roughly <b>0.5–1.5 litres</b> of saliva a day.','Saliva also contains mucus to make swallowing smooth, plus antibacterial substances.','Swallowing starts voluntarily, then becomes an automatic reflex. A small flap, the <b>epiglottis</b>, covers the airway.']},
+  {id:'oesophagus',nav:'Oesophagus',num:'02',name:'Oesophagus',dept:'Transportation Conveyor',accent:'#ff8f8f',
+    analogy:'Automated, muscle-powered conveyor belt',organs:['oesophagus'],flows:[],token:'oesophagus',
+    process:'Peristalsis',ph:'≈ 7',time:'≈ 5–10 s',
+    now:'Oesophagus: waves of muscle (peristalsis) push the bolus down.',
+    in:['Bolus'],out:['Bolus delivered to stomach'],
+    explain:'<p>The oesophagus is a muscular tube about 25 cm long. Rings of muscle squeeze <em>behind</em> the bolus while the tube relaxes <em>ahead</em> of it. This travelling wave is called <span class="term" data-tip="Coordinated waves of muscle contraction that push contents along the gut.">peristalsis</span>.</p><p>At the bottom, a ring of muscle (the <strong>lower oesophageal sphincter</strong>) opens to let food into the stomach, then closes to help keep acid out.</p>',
+    key:'<b>Gravity is not the main force.</b> Muscles move food, which is why you can swallow lying down, or even upside down.',
+    facts:['No digestion happens in the oesophagus. It is purely transport.','Astronauts swallow normally in microgravity thanks to peristalsis.','Heartburn happens when stomach acid escapes back up past the lower sphincter.']},
+  {id:'stomach',nav:'Stomach',num:'03',name:'Stomach',dept:'Chemical Processing & Mixing Tank',accent:'#e8ff5a',
+    analogy:'Industrial mixing and chemical processing vessel',organs:['stomach'],flows:[],token:'stomach',
+    process:'Churning + acid + pepsin',ph:'≈ 1.5–3.5',time:'≈ 2–5 h',
+    now:'Stomach: churning, acid and pepsin turn food into chyme.',
+    in:['Bolus'],out:['Chyme (in small squirts)','Peptides'],
+    explain:'<p>The stomach wall has three muscle layers that <strong>churn</strong> food. Glands release gastric juice: <strong>hydrochloric acid</strong> creates a very acidic environment, and <span class="term" data-tip="A protein-cutting enzyme that works best in acid.">pepsin</span> starts breaking proteins into smaller <strong>peptides</strong>.</p><p>Food becomes a thick, soupy mixture called <span class="term" data-tip="Semi-liquid, partly digested food leaving the stomach.">chyme</span>. The <strong>pyloric sphincter</strong> lets it out a little at a time.</p>',
+    key:'<b>Most nutrient absorption does not happen here.</b> Only small amounts of things like water, alcohol and some medicines are absorbed by the stomach.',
+    facts:['Stomach acid helps kill many swallowed microbes.','A thick layer of mucus and bicarbonate protects the stomach lining from its own acid.','An empty stomach is small, but it can stretch to hold over a litre of food.']},
+  {id:'liver',nav:'Liver/Pancreas',num:'04',name:'Liver',dept:'Chemical Processing & Quality Control Centre',accent:'#c06b5a',
+    analogy:'Central chemical processing and quality-control facility',organs:['liver'],flows:['portal','ivc','bile'],token:'duodenum',
+    process:'Processing absorbed nutrients',ph:'blood ≈ 7.4',time:'continuous',
+    now:'Liver: processes nutrient-rich blood from the gut and makes bile.',
+    in:['Nutrient-rich blood (hepatic portal vein)','Oxygen-rich blood (hepatic artery)'],out:['Regulated blood → heart','Bile → gallbladder & intestine','Urea → blood → kidneys'],
+    explain:'<p>The liver is a separate branch of the process. <strong>Food never flows through it.</strong> Instead, once nutrients are absorbed in the small intestine (Stage 6), blood carries them through the <span class="term" data-tip="A vein carrying nutrient-rich blood from the stomach and intestines directly to the liver.">hepatic portal vein</span> to the liver first.</p><p>Here the liver <strong>regulates blood glucose</strong>, stores <strong>glycogen</strong>, iron and vitamins (such as A, D and B12), processes medications and many potentially harmful substances, converts extra amino-acid nitrogen into <strong>urea</strong>, and produces <strong>bile</strong> to help digest fats.</p>',
+    key:'Only <b>absorbed substances</b> reach the liver, through the bloodstream. Its link to the gut tube is the <b>bile duct</b>, which carries bile <i>out</i>.',
+    facts:['The liver performs hundreds of different chemical jobs.','It can regenerate: part of a healthy liver can regrow after surgery.','It makes roughly 0.5–1 litre of bile a day.']},
+  {id:'gallpanc',nav:'Liver/Pancreas',num:'05',name:'Gallbladder & Pancreas',dept:'Supporting Chemical Departments',accent:'#a6e04a',
+    analogy:'Specialised chemical supply units',organs:['gallbladder','pancreas'],flows:['bile'],token:'duodenum',
+    process:'Bile + enzymes + bicarbonate',ph:'duodenum ≈ 6–7',time:'on demand',
+    now:'Gallbladder and pancreas send bile, enzymes and bicarbonate into the duodenum.',
+    in:['Bile from liver','Signals: chyme arrives'],out:['Bile → duodenum','Enzymes + bicarbonate → duodenum','Insulin & glucagon → blood'],
+    explain:'<p><strong>Gallbladder</strong>: stores and concentrates bile made by the liver. When fatty chyme arrives, it squeezes bile into the small intestine. Bile <span class="term" data-tip="Breaking large fat drops into many tiny droplets, increasing surface area for enzymes. No chemical bonds are broken.">emulsifies</span> fat: it breaks big droplets into tiny ones.</p><p><strong>Pancreas</strong>: sends digestive enzymes (amylase, lipase, proteases) and <strong>bicarbonate</strong> through the pancreatic duct to neutralise acidic chyme. Separately, its islet cells release <strong>insulin</strong> and <strong>glucagon</strong> into the <em>blood</em> to regulate blood glucose.</p>',
+    key:'The gallbladder <b>stores</b> bile but does not make it. The pancreas does <b>two</b> jobs: digestive juice into the gut, hormones into the blood.',
+    facts:['Bile does not digest fat chemically; it emulsifies it so lipase can work faster.','The bile duct and pancreatic duct usually join just before entering the duodenum.','People can live without a gallbladder; bile then trickles continuously into the intestine.']},
+  {id:'small',nav:'Small Intestine',num:'06',name:'Small Intestine',dept:'Main Nutrient Extraction Factory',accent:'#ff7aa8',
+    analogy:'Advanced nutrient extraction and sorting department',organs:['small'],flows:['portal','lymph'],token:'small',
+    process:'Final digestion + absorption',ph:'≈ 6–7.5',time:'≈ 2–6 h',
+    now:'Small intestine: nutrients cross the villi into blood capillaries and lacteals.',
+    in:['Chyme','Bile','Pancreatic juice'],out:['Glucose & amino acids → blood','Fats (chylomicrons) → lymph','Undigested residue → large intestine'],
+    explain:'<p><strong>Most nutrient absorption happens here.</strong> The lining is folded and covered with millions of finger-like <span class="term" data-tip="Tiny projections (about 0.5–1 mm) lining the small intestine.">villi</span>, each coated in even tinier <span class="term" data-tip="Microscopic projections on intestinal cells that form the brush border.">microvilli</span>. Together they create an enormous surface.</p><p><b style="color:var(--carb)">Carbohydrates</b> become simple sugars like glucose → blood capillaries. <b style="color:var(--protein)">Proteins</b> become amino acids and small peptides → blood capillaries. <b style="color:var(--fat)">Fats</b> are emulsified by bile, split by lipase, absorbed into cells, packed into <span class="term" data-tip="Lipoprotein particles that carry dietary fat from the intestine through lymph into the blood.">chylomicrons</span> and sent into lymph vessels called <span class="term" data-tip="Lymphatic capillaries in the centre of each villus.">lacteals</span>.</p>',
+    key:'Two transport routes leave every villus: <b style="color:var(--blood)">blood capillaries</b> (sugars, amino acids) and a <b style="color:var(--lymph)">lacteal</b> (most dietary fat).',
+    facts:['The small intestine is several metres long, coiled to fit in your abdomen.','Its absorptive surface is roughly 30 m², about the floor of a small room.','Its three parts are the duodenum, jejunum and ileum. The ileum absorbs vitamin B12 and recycles bile salts.']},
+  {id:'blood',nav:'Blood',num:'07',name:'Blood Circulation',dept:'Nutrient Distribution Network',accent:'#ff4d5e',
+    analogy:'Nationwide distribution and logistics network',organs:['heart'],flows:['portal','ivc','arteries','lymph'],token:'small',
+    process:'Delivery via blood & lymph',ph:'blood ≈ 7.35–7.45',time:'≈ 1 min per circuit',
+    now:'Blood: portal vein → liver → heart → every organ. Lymph carries fats.',
+    in:['Glucose & amino acids (capillaries)','Chylomicrons (lymph)'],out:['Nutrients delivered to brain, muscles, heart, tissues'],
+    explain:'<p>Glucose and amino acids travel from the gut through the <b style="color:var(--portal)">hepatic portal vein</b> to the <strong>liver</strong>, which processes and balances them. Blood then flows to the <strong>heart</strong>, which pumps it to every organ.</p><p>Fat travels differently: <b style="color:var(--lymph)">chylomicrons</b> move through the lymphatic system and join the blood near the heart (via the thoracic duct), so they reach the body <em>before</em> passing through the liver.</p>',
+    key:'<b style="color:var(--carb)">Glucose</b> provides energy · <b style="color:var(--protein)">Amino acids</b> build &amp; repair tissue · <b style="color:var(--fat)">Fatty acids</b> provide energy &amp; build cell membranes · <b style="color:#7fe7ff">Vitamins &amp; minerals</b> support essential functions.',
+    facts:['At rest, your heart pumps around 5 litres of blood per minute.','The brain uses about 20% of the body\'s energy at rest, mostly from glucose.','Your blood vessels, laid end to end, would stretch tens of thousands of kilometres.']},
+  {id:'cells',nav:'Cells',num:'08',name:'Cells',dept:'Energy Production Factory',accent:'#fff27a',
+    analogy:'Individual production units using delivered raw materials',organs:['muscles','brain','lungs'],flows:['arteries','co2'],token:'small',
+    process:'Cellular respiration → ATP',ph:'cytoplasm ≈ 7.2',time:'continuous',
+    now:'Cells: mitochondria use glucose and oxygen to make ATP; CO₂ is exhaled.',
+    in:['Glucose','Oxygen','Amino acids','Fatty acids'],out:['ATP (usable energy)','Heat','CO₂ → lungs','Water'],
+    explain:'<p>Every cell is a tiny factory. Glucose enters the cell and is partly broken down in the cytoplasm. Inside <span class="term" data-tip="Organelles where most ATP is produced using oxygen.">mitochondria</span>, its fragments react with <strong>oxygen</strong> delivered by the blood. This is <strong>cellular respiration</strong>.</p><p>The result is <span class="term" data-tip="Adenosine triphosphate: the molecule cells use to power their work.">ATP</span>, plus heat, water and <strong>carbon dioxide</strong>. CO₂ travels in blood to the lungs and is breathed out.</p>',
+    key:'Food does not directly turn into energy. Your cells use nutrients and oxygen to produce <b>ATP</b>, the usable energy currency of the body.',
+    facts:['CO₂ from respiration is <b>metabolic waste</b>. It leaves through the lungs, completely separate from digestive waste.','Your body recycles roughly its own weight in ATP every day.','Much of the "lost" energy becomes heat, which keeps you at about 37 °C.']},
+  {id:'large',nav:'Large Intestine',num:'09',name:'Large Intestine',dept:'Water Recovery & Waste Management',accent:'#b98552',
+    analogy:'Water recovery and waste recycling department',organs:['large'],flows:[],token:'large',
+    process:'Water recovery + fermentation',ph:'≈ 5.5–7',time:'≈ 10–60 h (varies)',
+    now:'Large intestine: water is recovered; bacteria ferment fibre; stool forms.',
+    in:['Watery undigested residue','Fibre'],out:['Water & electrolytes → blood','Some vitamins (e.g. K)','Formed stool → rectum'],
+    explain:'<p>What reaches the colon is mostly <strong>fibre, water</strong> and material that could not be digested. The colon <strong>absorbs water and electrolytes</strong> (like sodium), so the contents become progressively firmer.</p><p>Trillions of <strong>gut bacteria</strong> ferment some undigested carbohydrates, producing short-chain fatty acids (fuel for colon cells), gases, and certain vitamins such as <strong>vitamin K</strong> and some B vitamins.</p>',
+    key:'The remaining material (fibre, bacteria, shed cells and water) forms <b>stool</b>.',
+    facts:['Gut bacteria make up a large share of stool\'s dry weight.','The colon is about 1.5 m long and frames the small intestine.','Fibre is not "wasted": fermentation products nourish the cells lining your colon.']},
+  {id:'rectum',nav:'Waste',num:'10',name:'Rectum & Anus',dept:'Final Waste Disposal',accent:'#9a7a5a',
+    analogy:'Waste storage and disposal department',organs:['rectum'],flows:[],token:'anus',
+    process:'Storage + defecation reflex',ph:'-',time:'until convenient',
+    now:'Rectum: stool is stored until the defecation reflex and a voluntary decision.',
+    in:['Formed stool'],out:['Stool leaves the body'],
+    explain:'<p>The <strong>rectum</strong> stores stool temporarily. As it fills, stretch receptors in its wall send signals that create the urge to go: the <strong>defecation reflex</strong>.</p><p>Two rings of muscle control the exit. The <strong>internal sphincter</strong> relaxes automatically; the <strong>external sphincter</strong> is under voluntary control, so you can wait for the right moment. Then stool leaves through the <strong>anus</strong>.</p>',
+    key:'This is the <b>final stage of the digestive journey</b>: digestive waste is removed.',
+    facts:['Stool is about three-quarters water.','Its brown colour comes mostly from broken-down bile pigments.','Food residue usually takes one to three days to travel the whole tract, though this varies widely.']},
+  {id:'kidney',nav:'Waste',num:'+',name:'Kidney Filtration System',dept:'Water Purification & Blood Filtration Plant',accent:'#ffe066',
+    analogy:'Water purification and blood filtration plant',organs:['kidneys','bladder'],flows:['renal','urine'],token:'anus',
+    process:'Filtering blood',ph:'urine ≈ 4.5–8',time:'continuous',
+    now:'Kidneys: filter blood (not food!) and remove metabolic waste as urine.',
+    in:['Blood (renal artery)'],out:['Filtered blood (renal vein)','Urine → ureters → bladder → urethra'],
+    explain:'<p>The kidneys are connected to the <strong>bloodstream</strong>, not the digestive tract. Each kidney has about a million filtering units called <span class="term" data-tip="The microscopic filtering unit of the kidney: a glomerulus plus a tubule.">nephrons</span>.</p><p>Blood is filtered in the <strong>glomerulus</strong>. Useful substances (glucose, most water and salts) are <strong>reabsorbed</strong>. What is left (urea, excess water and salts) becomes <strong>urine</strong>, which travels down the <strong>ureters</strong> to the <strong>bladder</strong> and leaves through the <strong>urethra</strong>.</p>',
+    key:'<b>Urea</b> is made mainly by the <b>liver</b> when amino acids are broken down. Kidneys remove it, and also regulate water, electrolytes and acid–base balance.',
+    facts:['Your kidneys filter around 180 litres of fluid a day, yet you make only about 1–2 litres of urine.','Blood cells and most proteins are too big to be filtered.','Kidneys also help control blood pressure and stimulate red blood cell production.']}
+];
+
+/* Organ information for the clickable body map */
+const ORGANS = {
+  mouth:{name:'Mouth',color:'#ffb86b',stage:'mouth',role:'Entry & crushing',fn:'Chews food (mechanical digestion) and mixes it with saliva; amylase starts breaking starch (chemical digestion).',in:'Food, saliva',out:'Bolus → oesophagus',fact:'Your tongue is made of several muscles and helps shape the bolus.'},
+  oesophagus:{name:'Oesophagus',color:'#ff8f8f',stage:'oesophagus',role:'Conveyor',fn:'Moves the bolus to the stomach by peristalsis.',in:'Bolus',out:'Bolus → stomach',fact:'Works even upside down: muscles, not gravity, do the pushing.'},
+  stomach:{name:'Stomach',color:'#e8ff5a',stage:'stomach',role:'Mixing & chemical tank',fn:'Churns food with acid and pepsin; begins protein digestion; forms chyme.',in:'Bolus',out:'Chyme → duodenum',fact:'Its mucus layer protects it from its own acid.'},
+  liver:{name:'Liver',color:'#c06b5a',stage:'liver',role:'Processing & quality control',fn:'Processes absorbed nutrients, regulates blood glucose, stores glycogen and vitamins, handles drugs and toxins, makes urea and bile.',in:'Portal vein blood (nutrients), hepatic artery blood (oxygen)',out:'Processed blood → heart; bile → gallbladder/duodenum',fact:'Food never passes through the liver. Only absorbed substances arrive, by blood.'},
+  gallbladder:{name:'Gallbladder',color:'#a6e04a',stage:'gallpanc',role:'Bile storage tank',fn:'Stores and concentrates bile; squeezes it into the duodenum when fatty food arrives.',in:'Bile from the liver',out:'Concentrated bile → duodenum',fact:'It stores bile; the liver makes it.'},
+  pancreas:{name:'Pancreas',color:'#ffb3d1',stage:'gallpanc',role:'Enzyme & hormone supplier',fn:'Releases digestive enzymes and bicarbonate into the duodenum; releases insulin and glucagon into the blood.',in:'Signals from the gut and blood glucose levels',out:'Pancreatic juice → duodenum; hormones → blood',fact:'It is both a digestive (exocrine) and a hormonal (endocrine) gland.'},
+  small:{name:'Small intestine',color:'#ff7aa8',stage:'small',role:'Main extraction & absorption',fn:'Finishes digestion and absorbs most nutrients through villi and microvilli.',in:'Chyme, bile, pancreatic juice',out:'Nutrients → blood & lymph; residue → large intestine',fact:'Absorptive surface ≈ 30 m² thanks to folds, villi and microvilli.'},
+  large:{name:'Large intestine',color:'#b98552',stage:'large',role:'Water recovery',fn:'Absorbs water and electrolytes; bacteria ferment fibre and make some vitamins.',in:'Watery undigested residue',out:'Water → blood; stool → rectum',fact:'Home to trillions of bacteria.'},
+  rectum:{name:'Rectum & anus',color:'#9a7a5a',stage:'rectum',role:'Storage & disposal',fn:'Stores stool and controls its release through two sphincters.',in:'Stool',out:'Stool leaves the body',fact:'The external sphincter is under voluntary control.'},
+  heart:{name:'Heart',color:'#ff4d5e',stage:'blood',role:'Distribution pump',fn:'Pumps blood carrying nutrients and oxygen to every organ, and sends blood to the lungs to drop off CO₂.',in:'Blood from veins (incl. from the liver) and lymph',out:'Blood → lungs and whole body',fact:'Heart muscle mainly burns fatty acids for fuel.'},
+  lungs:{name:'Lungs',color:'#7fd3ff',stage:'cells',role:'Gas exchange',fn:'Load oxygen into blood and remove carbon dioxide made by cells.',in:'Air; CO₂-rich blood',out:'Oxygen-rich blood; exhaled CO₂',fact:'CO₂ is metabolic waste, unrelated to digestive waste.'},
+  brain:{name:'Brain',color:'#ff9bd2',stage:'cells',role:'High-demand customer',fn:'Uses glucose as its main fuel to power nerve signalling.',in:'Glucose, oxygen',out:'CO₂, signals',fact:'About 2% of body weight, about 20% of resting energy use.'},
+  muscles:{name:'Muscles',color:'#ff8a5c',stage:'cells',role:'Production units',fn:'Use glucose and fatty acids for ATP; use amino acids to build and repair; store glycogen.',in:'Glucose, fatty acids, amino acids, oxygen',out:'Movement, heat, CO₂',fact:'Muscles store most of your body\'s glycogen.'},
+  kidneys:{name:'Kidneys',color:'#ffe066',stage:'kidney',role:'Blood filtration plant',fn:'Filter blood, remove urea and excess substances, balance water, salts and pH.',in:'Blood via the renal arteries',out:'Cleaned blood; urine → ureters',fact:'They filter blood, never food.'},
+  bladder:{name:'Bladder',color:'#ffd23f',stage:'kidney',role:'Urine storage',fn:'Stores urine until it is released through the urethra.',in:'Urine from the ureters',out:'Urine via the urethra',fact:'Part of the urinary system, not the digestive system.'}
+};
+
+/* Final summary steps: each lights up organs and flows on the big map */
+const SUMMARY_STEPS = [
+  {t:'Food enters the mouth',s:'Teeth and saliva start digestion',organs:['mouth'],flows:[],c:'#ffb86b'},
+  {t:'Digestion breaks it into smaller molecules',s:'Stomach, pancreas and bile do the chemistry',organs:['stomach','pancreas','gallbladder'],flows:['bile'],c:'#e8ff5a'},
+  {t:'Nutrients are absorbed in the small intestine',s:'Through villi and microvilli',organs:['small'],flows:[],c:'#ff7aa8'},
+  {t:'Nutrients travel through blood and lymph',s:'Capillaries → portal vein · lacteals → lymph',organs:['small'],flows:['portal','lymph'],c:'#b06cff'},
+  {t:'The liver processes and regulates nutrients',s:'Glucose balance, storage, detox',organs:['liver'],flows:['portal','ivc'],c:'#c06b5a'},
+  {t:'Cells use nutrients to make energy and build tissue',s:'Mitochondria make ATP',organs:['heart','muscles','brain'],flows:['arteries'],c:'#fff27a'},
+  {t:'Undigested material moves through the large intestine',s:'Water recovered, bacteria ferment fibre',organs:['large'],flows:[],c:'#b98552'},
+  {t:'Stool is eliminated',s:'Rectum stores, anus releases',organs:['rectum'],flows:[],c:'#9a7a5a'},
+  {t:'Metabolic wastes are filtered by the kidneys',s:'Urea leaves in urine',organs:['kidneys','bladder','liver'],flows:['renal','urine'],c:'#ffe066'},
+  {t:'Carbon dioxide is removed through the lungs',s:'Breathed out with every exhalation',organs:['lungs','muscles'],flows:['co2'],c:'#aab6cc'}
+];
+
+/* ------------------------------------------------------------------ */
+/* 2. BODY SVG GENERATOR                                               */
+/* Anatomical positions are drawn as the body faces the viewer: the    */
+/* person's RIGHT side (liver, ascending colon) is on the viewer's     */
+/* LEFT; the stomach, spleen side and descending colon are on the      */
+/* viewer's RIGHT. Kidneys sit behind the gut (dashed outline).        */
+/* ------------------------------------------------------------------ */
+const TRACT_D = 'M150 84 L150 96 C150 112 150 126 149 146 C148 176 150 200 156 222 C160 232 166 238 174 241 C190 246 200 258 198 272 C196 286 182 293 168 290 C162 289 159 288 156 287 C146 289 140 297 141 305 C142 313 152 315 162 313 C178 316 186 330 176 336 C164 342 128 336 122 344 C116 354 132 358 150 356 C172 354 186 358 182 368 C178 378 132 372 126 380 C120 390 140 394 150 388 C160 382 176 386 170 396 C164 402 128 400 114 398 C106 398 104 392 104 384 L104 334 C104 324 110 320 120 320 L190 320 C198 320 202 324 202 334 L202 386 C202 402 186 406 168 406 C154 406 150 412 150 422 L150 448';
+
+/* Anchor points on the tract where the food marker parks for each stage */
+const TOKEN_ANCHORS = {mouth:[150,86],oesophagus:[149,170],stomach:[196,272],duodenum:[141,305],small:[150,356],large:[202,360],anus:[150,446]};
+
+function bodySVG(opts={}){
+  const labels = opts.labels!==false;
+  const L = (x,y,t,anchor='start')=> labels?`<text x="${x}" y="${y}" font-size="8.5" fill="#9fb2dc" text-anchor="${anchor}" style="pointer-events:none">${t}</text>`:'';
+  return `
+<svg class="body-svg ${opts.cls||''}" viewBox="${opts.viewBox||'0 0 300 640'}" role="img" aria-label="Human body diagram with digestive, circulatory and urinary systems">
+  <!-- silhouette -->
+  <g class="silhouette-g">
+    <ellipse class="silhouette" cx="150" cy="60" rx="32" ry="41"/>
+    <path class="silhouette" d="M136 96 L164 96 L166 134 L134 134 Z"/>
+    <path class="silhouette" d="M95 138 C120 128 180 128 205 138 C222 144 228 160 226 182 L218 300 C216 340 222 380 220 420 C218 448 196 462 150 464 C104 462 82 448 80 420 C78 380 84 340 82 300 L74 182 C72 160 78 144 95 138 Z"/>
+    <path class="silhouette" d="M95 140 C78 142 66 152 62 175 L50 300 C46 340 44 370 46 402 L58 404 C62 372 66 342 72 304 L86 205 Z"/>
+    <path class="silhouette" d="M205 140 C222 142 234 152 238 175 L250 300 C254 340 256 370 254 402 L242 404 C238 372 234 342 228 304 L214 205 Z"/>
+    <path class="silhouette" d="M84 440 C84 500 94 560 104 632 L136 632 C140 560 146 500 148 462 Z"/>
+    <path class="silhouette" d="M216 440 C216 500 206 560 196 632 L164 632 C160 560 154 500 152 462 Z"/>
+  </g>
+
+  <!-- posterior organs first (kidneys sit behind the gut) -->
+  <g class="organ" data-organ="kidneys">
+    <path d="M110 304 C100 304 98 318 100 328 C102 340 114 342 120 334 C116 328 116 320 121 314 C120 308 116 304 110 304 Z" fill="#ffe066" fill-opacity=".55" stroke="#ffe066" stroke-dasharray="2 2"/>
+    <path d="M190 296 C200 296 202 310 200 320 C198 332 186 334 180 326 C184 320 184 312 179 306 C180 300 184 296 190 296 Z" fill="#ffe066" fill-opacity=".55" stroke="#ffe066" stroke-dasharray="2 2"/>
+    <title>Kidneys</title>
+  </g>
+  <g class="organ" data-organ="brain"><ellipse cx="150" cy="48" rx="25" ry="19" fill="#ff9bd2" fill-opacity=".7" stroke="#ff9bd2"/>
+    <path d="M150 31 C146 40 154 48 150 66 M135 42 C142 44 140 52 134 56 M165 42 C158 44 160 52 166 56" stroke="#7a2a5a" fill="none" stroke-width="1"/><title>Brain</title></g>
+  <g class="organ" data-organ="lungs">
+    <path d="M150 100 L150 150 M150 150 L136 160 M150 150 L164 160" stroke="#7fd3ff" stroke-width="2.4" fill="none"/>
+    <path d="M138 152 C122 150 104 168 100 200 C98 222 102 236 110 238 C124 238 136 232 140 222 Z" fill="#7fd3ff" fill-opacity=".38" stroke="#7fd3ff"/>
+    <path d="M162 152 C178 150 196 168 200 200 C202 222 198 236 190 238 C180 238 172 234 168 228 C176 216 170 206 162 204 Z" fill="#7fd3ff" fill-opacity=".38" stroke="#7fd3ff"/>
+    <title>Lungs</title></g>
+  <g class="organ" data-organ="oesophagus"><path d="M150 96 C150 112 150 126 149 146 C148 176 150 200 156 222 C160 232 166 238 174 241" stroke="#ff8f8f" stroke-width="5" fill="none" stroke-linecap="round"/><title>Oesophagus</title></g>
+  <g class="organ" data-organ="heart"><path d="M158 222 C146 212 136 204 138 194 C140 186 150 184 156 192 C160 184 172 184 175 193 C178 203 168 212 158 222 Z" transform="rotate(-12 158 204)" fill="#ff4d5e" fill-opacity=".85" stroke="#ff8a95"/><title>Heart</title></g>
+  <g class="organ" data-organ="muscles">
+    <ellipse cx="120" cy="512" rx="13" ry="40" fill="#ff8a5c" fill-opacity=".45" stroke="#ff8a5c"/>
+    <ellipse cx="180" cy="512" rx="13" ry="40" fill="#ff8a5c" fill-opacity=".45" stroke="#ff8a5c"/>
+    <ellipse cx="66" cy="236" rx="7" ry="24" transform="rotate(8 66 236)" fill="#ff8a5c" fill-opacity=".45" stroke="#ff8a5c"/>
+    <ellipse cx="234" cy="236" rx="7" ry="24" transform="rotate(-8 234 236)" fill="#ff8a5c" fill-opacity=".45" stroke="#ff8a5c"/>
+    <title>Muscles</title></g>
+  <g class="organ" data-organ="rectum"><path d="M150 410 L150 444" stroke="#9a7a5a" stroke-width="8" stroke-linecap="round"/><circle cx="150" cy="448" r="3.5" fill="#d9b48a"/><title>Rectum and anus</title></g>
+  <g class="organ" data-organ="bladder"><ellipse cx="150" cy="428" rx="12" ry="9" fill="#ffd23f" fill-opacity=".55" stroke="#ffd23f"/><title>Bladder</title></g>
+  <g class="organ" data-organ="large"><path d="M114 398 C106 398 104 392 104 384 L104 334 C104 324 110 320 120 320 L190 320 C198 320 202 324 202 334 L202 386 C202 402 186 406 168 406 C156 406 150 410 150 414" stroke="#b98552" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="7 1.5"/><title>Large intestine</title></g>
+  <g class="organ" data-organ="small"><path d="M162 313 C178 316 186 330 176 336 C164 342 128 336 122 344 C116 354 132 358 150 356 C172 354 186 358 182 368 C178 378 132 372 126 380 C120 390 140 394 150 388 C160 382 176 386 170 396 C164 402 128 400 114 398" stroke="#ff7aa8" stroke-width="6.5" fill="none" stroke-linecap="round"/><title>Small intestine</title></g>
+  <g class="organ" data-organ="liver"><path d="M90 244 C96 228 142 226 172 232 C186 235 190 242 180 250 C164 262 142 276 118 284 C100 289 88 270 90 244 Z" fill="#c06b5a" fill-opacity=".85" stroke="#e08a76"/><title>Liver</title></g>
+  <g class="organ" data-organ="stomach"><path d="M168 236 C172 228 196 228 206 244 C214 260 210 284 194 294 C180 302 164 298 154 291 L156 284 C164 288 176 288 184 282 C192 274 190 262 180 256 C172 252 166 246 168 236 Z" fill="#e8c35a" fill-opacity=".8" stroke="#fff27a"/><title>Stomach</title></g>
+  <g class="organ" data-organ="gallbladder"><ellipse cx="132" cy="283" rx="5" ry="9" transform="rotate(-25 132 283)" fill="#a6e04a" stroke="#d4ff8a"/><title>Gallbladder</title></g>
+  <g class="organ" data-organ="pancreas"><path d="M146 298 C152 292 168 296 182 293 C194 290 204 288 208 292 C204 299 190 302 176 304 C162 306 152 310 146 306 Z" fill="#ffb3d1" fill-opacity=".85" stroke="#ffd0e3"/><title>Pancreas</title></g>
+  <g class="organ" data-organ="mouth"><ellipse cx="150" cy="84" rx="9" ry="4" fill="#ffb86b" stroke="#ffd29a"/><title>Mouth</title></g>
+
+  <!-- digestive tract pipeline -->
+  <path class="tract-bg" d="${TRACT_D}"/>
+  <path class="tract-glow tract-path" d="${TRACT_D}"/>
+
+  <!-- transport networks -->
+  <g class="vessels">
+    <path class="vessel v-artery" data-flow="arteries" d="M156 196 C154 160 152 120 152 76"/>
+    <path class="vessel v-artery" data-flow="arteries" d="M152 196 C128 168 90 156 66 210 L58 300"/>
+    <path class="vessel v-artery" data-flow="arteries" d="M164 196 C176 168 210 156 234 210 L242 300"/>
+    <path class="vessel v-artery" data-flow="arteries" d="M156 222 L154 300 L152 400 C140 420 126 450 122 480 L118 560"/>
+    <path class="vessel v-artery" data-flow="arteries" d="M152 400 C164 420 174 450 178 480 L182 560"/>
+    <path class="vessel v-artery" data-flow="renal" d="M154 316 L122 318 M154 308 L180 310"/>
+    <path class="vessel v-portal" data-flow="portal" d="M150 356 C152 336 150 316 144 300 C140 290 136 280 132 264"/>
+    <path class="vessel v-vein" data-flow="ivc" d="M138 250 C146 242 150 234 154 224"/>
+    <path class="vessel v-lymph lymphv" data-flow="lymph" d="M158 350 C158 330 156 316 156 300 C157 260 160 200 172 160 C174 152 176 148 180 146 C176 160 166 180 160 194"/>
+    <path class="vessel v-co2" data-flow="co2" d="M122 500 C130 450 150 420 152 380 L154 226 C146 210 130 196 124 186 C134 172 146 166 150 152 L150 90"/>
+    <path class="vessel v-urine" data-flow="urine" d="M116 334 C124 364 140 400 146 420 M186 326 C178 364 160 400 154 420 M150 437 L150 458"/>
+    <path class="vessel v-bile" data-flow="bile" d="M142 268 C138 274 134 278 133 284 C134 290 138 296 142 300"/>
+  </g>
+
+  ${labels?`
+  <g class="labels">
+    ${L(178,50,'Brain')}${L(212,182,'Lungs')}${L(62,256,'Liver','end')}${L(216,262,'Stomach')}
+    ${L(214,300,'Pancreas')}${L(98,300,'Gallbladder','end')}${L(66,330,'Kidneys','end')}${L(96,372,'Large int.','end')}
+    ${L(190,350,'Small int.')}${L(170,432,'Bladder')}${L(122,452,'Rectum','end')}${L(180,210,'Heart')}
+  </g>`:''}
+
+  <!-- numbered markers for the final summary -->
+  <g class="num-markers">
+    ${[[174,84],[220,276],[192,362],[192,150],[84,252],[98,512],[222,350],[172,452],[90,322],[96,200]].map((p,i)=>
+      `<g class="num-marker" data-step="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="8" fill="rgba(10,20,50,.9)" stroke="#4de1ff"/><text x="${p[0]}" y="${p[1]+3}" font-size="9" font-weight="700" text-anchor="middle" fill="#cfe8ff">${i+1}</text></g>`).join('')}
+  </g>
+
+  <!-- food marker -->
+  <g class="token" opacity="0">
+    <circle r="7" fill="#ffd28a" opacity=".25" filter="url(#glowBig)"/>
+    <circle r="4.2" fill="#ffd28a" stroke="#fff" stroke-width="1"/>
+  </g>
+</svg>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. ENGINE: helpers, particle routes, scene loop                     */
+/* ------------------------------------------------------------------ */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+/* 0→1 as x moves from a to b, smoothed */
+const ramp=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function hexMix(c1,c2,t){
+  const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const a=p(c1),b=p(c2);
+  return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],t)).toString(16).padStart(2,'0')).join('');
+}
+/* create an SVG element with attributes */
+function el(tag,attrs={},parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs){ if(k==='text') e.textContent=attrs[k]; else e.setAttribute(k,attrs[k]); }
+  if(parent) parent.appendChild(e);
+  return e;
+}
+
+/* Global animation state */
+const STATE = {
+  paused:false,
+  reduced: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  food:'burger',
+  stage:null
+};
+
+/* ---- Particle shapes. Distinct shapes as well as colours, so the
+        nutrient types stay distinguishable for colour-blind users. ---- */
+const SHAPES = {
+  glucose:(g,o)=>el('polygon',{points:hexPts(o.r||6),fill:o.fill||'var(--carb)',stroke:'#fff6',
+    'stroke-width':1},g),
+  amino:(g,o)=>{el('circle',{r:o.r||5,fill:o.fill||'var(--protein)',stroke:'#fff6','stroke-width':1},g);},
+  fat:(g,o)=>{el('circle',{r:o.r||7,fill:o.fill||'var(--fat)','fill-opacity':.9,stroke:'#ffe1b8','stroke-width':1.2},g);},
+  chylo:(g,o)=>{el('circle',{r:o.r||8,fill:'#fff1d6',stroke:'var(--fat)','stroke-width':2.4},g);el('circle',{r:(o.r||8)*.45,fill:'var(--fat)'},g);},
+  diamond:(g,o)=>{const r=o.r||5;el('polygon',{points:`0,${-r} ${r},0 0,${r} ${-r},0`,fill:o.fill||'#7fe7ff'},g);},
+  dot:(g,o)=>{el('circle',{r:o.r||4,fill:o.fill||'#fff'},g);},
+  rbc:(g,o)=>{el('ellipse',{rx:o.r||7,ry:(o.r||7)*.7,fill:'#ff4d5e',stroke:'#ff8a95'},g);el('ellipse',{rx:(o.r||7)*.4,ry:(o.r||7)*.25,fill:'#c22a3a'},g);},
+  rod:(g,o)=>{el('rect',{x:-(o.r||8),y:-2.5,width:2*(o.r||8),height:5,rx:2.5,fill:o.fill||'var(--fibre)'},g);},
+  label:(g,o)=>{el('text',{text:o.text,'font-size':o.size||11,'font-weight':700,fill:o.fill||'#fff','text-anchor':'middle',dy:4},g);},
+  pill:(g,o)=>{const w=o.w||30;el('rect',{x:-w/2,y:-9,width:w,height:18,rx:9,fill:o.bg||'#fff27a'},g);
+    el('text',{text:o.text,'font-size':10,'font-weight':800,fill:o.fill||'#3a2a00','text-anchor':'middle',dy:3.5},g);}
+};
+function hexPts(r){let s='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;s+=`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)} `;}return s;}
+
+/* Route-based particle system.
+   A particle follows a list of waypoints {x,y,w?:waitSeconds,s?:styleChange}
+   at `speed` px/s. On arriving at a waypoint, optional `s` is applied:
+   {shape,fill,r,opacity,scale,fn}. Used by most scenes. */
+class Flow{
+  constructor(layer){this.layer=layer;this.parts=[];}
+  spawn(o){
+    const g=el('g',{class:'p '+(o.cls||'')},this.layer);
+    const inner=el('g',{},g);
+    SHAPES[o.shape||'dot'](inner,o);
+    const p={g,inner,o,route:o.route.map(pt=>Array.isArray(pt)?{x:pt[0],y:pt[1],w:pt[2]||0,s:pt[3]}:pt),
+      i:0,seg:0,wait:0,x:0,y:0,speed:o.speed||60,jit:o.jit||0,ph:Math.random()*6.28,scale:o.scale||1,op:o.opacity??1,age:0};
+    p.x=p.route[0].x;p.y=p.route[0].y;
+    this.parts.push(p);this.place(p);
+    return p;
+  }
+  restyle(p,s){
+    if(!s) return;
+    if(s.shape||s.fill||s.r||s.text){ p.inner.innerHTML=''; Object.assign(p.o,s); SHAPES[p.o.shape||'dot'](p.inner,p.o); }
+    if(s.scale!=null) p.scale=s.scale;
+    if(s.opacity!=null) p.op=s.opacity;
+    if(s.fn) s.fn(p);
+  }
+  place(p){
+    const j=p.jit?Math.sin(p.age*3+p.ph)*p.jit:0;
+    p.g.setAttribute('transform',`translate(${(p.x).toFixed(1)},${(p.y+j).toFixed(1)}) scale(${p.scale.toFixed(2)})`);
+    p.g.setAttribute('opacity',p.op);
+  }
+  update(dt){
+    for(let k=this.parts.length-1;k>=0;k--){
+      const p=this.parts[k];p.age+=dt;
+      if(p.wait>0){p.wait-=dt;this.place(p);continue;}
+      const nxt=p.route[p.i+1];
+      if(!nxt){ /* end of route: fade and remove */
+        p.op-=dt*3; this.place(p); if(p.op<=0){p.g.remove();this.parts.splice(k,1);} continue; }
+      const dx=nxt.x-p.x,dy=nxt.y-p.y,d=Math.hypot(dx,dy),step=p.speed*dt;
+      if(d<=step){p.x=nxt.x;p.y=nxt.y;p.i++;p.wait=nxt.w||0;this.restyle(p,nxt.s);}
+      else{p.x+=dx/d*step;p.y+=dy/d*step;}
+      this.place(p);
+    }
+  }
+  clear(){this.parts.forEach(p=>p.g.remove());this.parts=[];}
+}
+
+/* Point along an SVG path by fraction (cached length) */
+function pathPoint(path,f){const L=path._len||(path._len=path.getTotalLength());return path.getPointAtLength(clamp(f)*L);}
+
+/* ---- Scene registry and the single animation loop ---- */
+const SCENES=[];
+function registerScene(sectionEl,svg,factory){
+  const sc={section:sectionEl,svg,t:0,visible:false,api:null,warm:0};
+  sc.api=factory(svg,sc);
+  SCENES.push(sc);
+  return sc;
+}
+/* Pre-run a scene so even a paused / reduced-motion view shows a
+   populated, meaningful frame. */
+function warmScene(sc,seconds){const dt=1/30;for(let t=0;t<seconds;t+=dt){sc.t+=dt;sc.api.update(dt,sc.t);}}
+
+let lastTS=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-lastTS)/1000||0);lastTS=ts;
+  if(!STATE.paused){
+    for(const sc of SCENES){ if(sc.visible){ sc.t+=dt; sc.api.update(dt,sc.t); } }
+    HERO.update && HERO.update(dt);
+    BODY.update(dt);
+    SUMMARY.update && SUMMARY.update(dt);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. SCENES                                                           */
+/* Each scene builds its static SVG once, then update(dt,t) animates   */
+/* it. `t` restarts at 0 whenever the section scrolls into view, so    */
+/* the story always starts at the beginning.                           */
+/* ------------------------------------------------------------------ */
+const gauss=x=>Math.exp(-x*x);
+const foodCols=()=>FOODS[STATE.food].colors;
+const F=()=>FOODS[STATE.food];
+
+/* ============ STAGE 1: MOUTH ============ */
+function sceneMouth(svg,sc){
+  svg.setAttribute('viewBox','0 0 720 380');
+  const upperY=x=>{const t=(x-170)/380;return 112-64*t*(1-t);};
+  const lowerY=x=>{const t=(x-170)/380;return 268+64*t*(1-t);};
+  let teethU='',teethL='';
+  for(let i=0;i<9;i++){const x=196+i*41;const w=i===0||i===8?34:30;
+    teethU+=`<rect x="${x-w/2}" y="${upperY(x)-8}" width="${w}" height="${i>2&&i<6?40:34}" rx="8" fill="#f5f7ff" stroke="#c9d6ff"/>`;
+    teethL+=`<rect x="${x-w/2}" y="${lowerY(x)-30}" width="${w}" height="${i>2&&i<6?38:34}" rx="8" fill="#f5f7ff" stroke="#c9d6ff"/>`;}
+  svg.innerHTML=`
+  <g>
+    <rect x="18" y="92" width="118" height="80" rx="16" fill="url(#metal)" stroke="#5ec8ff66"/>
+    <rect x="28" y="128" width="98" height="36" rx="9" fill="#5ec8ff" opacity=".55"/>
+    <text x="77" y="116" text-anchor="middle" class="lbl-s">Salivary glands</text>
+    <path d="M136 140 C170 140 182 150 206 164" stroke="#5ec8ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".5"/>
+    <rect x="18" y="246" width="118" height="56" rx="16" fill="url(#metal)" stroke="#5ec8ff66"/>
+    <rect x="28" y="266" width="98" height="28" rx="9" fill="#5ec8ff" opacity=".45"/>
+    <path d="M136 262 C170 262 186 238 212 216" stroke="#5ec8ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".5"/>
+    <text class="amyl" x="20" y="200" fill="#7fd8ff" font-size="11.5" font-weight="600" opacity="0">Amylase: starch → maltose</text>
+    <text class="amyl2" x="20" y="216" fill="#9fb2dc" font-size="10.5" opacity="0">(chemical digestion begins)</text>
+  </g>
+  <g>
+    <path d="M556 140 C600 140 612 166 642 166 L722 166 L722 224 L642 224 C612 224 600 250 556 250 Z" fill="#3a1830" stroke="#ff8f8f88" stroke-width="2"/>
+    <text x="640" y="128" class="lbl-s" text-anchor="middle">Throat → oesophagus</text>
+  </g>
+  <g class="food"></g>
+  <g class="fx"></g>
+  <g class="bolus" opacity="0"><circle r="30" fill="#e7c58a" stroke="#fff8" stroke-width="2"/><circle r="30" fill="#7fd8ff" opacity=".18"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2410">bolus</text></g>
+  <g class="upper">
+    <path d="M170 34 Q360 -6 550 34 L550 112 Q360 80 170 112 Z" fill="#d75a7c"/>
+    ${teethU}
+    <text x="360" y="50" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" letter-spacing="1.5">UPPER TEETH · CUT &amp; GRIND</text>
+  </g>
+  <g class="lower">
+    <ellipse class="tongue" cx="360" cy="286" rx="140" ry="44" fill="#ff7f9a"/>
+    <path d="M170 268 Q360 300 550 268 L550 356 Q360 392 170 356 Z" fill="#d75a7c"/>
+    ${teethL}
+    <text x="360" y="350" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" letter-spacing="1.5">LOWER JAW + TONGUE · MIX &amp; SHAPE</text>
+  </g>`;
+  const food=$('.food',svg),fx=$('.fx',svg),bolus=$('.bolus',svg),lower=$('.lower',svg),tongue=$('.tongue',svg);
+  const amyl=$$('.amyl,.amyl2',svg);
+  const flow=new Flow(fx);
+  const frags=[];
+  for(let k=0;k<4;k++)for(let i=0;i<6;i++){
+    const a=rand(0,6.28);
+    frags.push({k,ox:(i%2-.5)*16,oy:(Math.floor(i/2)-1)*14,dx:Math.cos(a)*rand(.4,1),dy:Math.sin(a)*rand(.4,1),rot:rand(-40,40),
+      e:el('rect',{rx:4},food),col:'#fff'});
+  }
+  let lastCycle=-1,dropT=0,sparkT=0;
+  const P=12;
+  function update(dt,t){
+    const c=t%P,cyc=Math.floor(t/P);
+    if(cyc!==lastCycle){lastCycle=cyc;const cols=foodCols();frags.forEach((f,i)=>f.col=cols[i%cols.length]);}
+    const ex=lerp(-460,0,ease(ramp(c,0,1.6)));
+    const s=ramp(c,1.6,6.6), conv=ramp(c,7,8.6), sal=ramp(c,3,7);
+    // jaw: chewing cycles while s<1
+    const chewing=c>1.6&&c<7;
+    const lift=chewing?66*(.5-.5*Math.cos(2*Math.PI*1.15*(c-1.6)))*ramp(c,1.6,2.2)*(1-ramp(c,6.4,7)):0;
+    lower.setAttribute('transform',`translate(0,${-lift})`);
+    tongue.setAttribute('transform',`translate(360 286) scale(1 ${1+.12*Math.sin(t*3)}) translate(-360 -286)`);
+    const squash=lift/66;
+    frags.forEach(f=>{
+      const cx=255+f.k*70;
+      let x=cx+ex+f.ox*(1+1.4*s)+f.dx*42*s, y=172+f.oy*(1+.5*s)+f.dy*20*s;
+      y-= squash*6*(1-s*.5);
+      let size=15*(1-.55*s)*(1-.25*squash*(1-s));
+      x=lerp(x,360+f.dx*10,conv); y=lerp(y,176+f.dy*8,conv); size=lerp(size,6,conv);
+      f.e.setAttribute('x',(x-size/2).toFixed(1));f.e.setAttribute('y',(y-size/2).toFixed(1));
+      f.e.setAttribute('width',size.toFixed(1));f.e.setAttribute('height',size.toFixed(1));
+      f.e.setAttribute('transform',`rotate(${f.rot*s} ${x.toFixed(1)} ${y.toFixed(1)})`);
+      f.e.setAttribute('fill',hexMix(f.col,'#cdefff',.35*sal));
+      f.e.setAttribute('opacity',c<9?1:0);
+    });
+    // bolus forms then is pushed to the throat
+    const br=30*ramp(c,7.8,8.8), mv=ease(ramp(c,9,11.4));
+    bolus.setAttribute('transform',`translate(${lerp(360,690,mv)},${lerp(176,195,mv)}) scale(${(br/30*(1-.35*mv)).toFixed(2)})`);
+    bolus.setAttribute('opacity',br>0?(1-ramp(c,11.3,11.9)):0);
+    bolus.firstChild.setAttribute('fill',hexMix(foodCols()[0],'#cdefff',.3));
+    // saliva drops
+    if(c>2.6&&c<7.4){dropT-=dt;if(dropT<=0){dropT=.16;const up=Math.random()<.5;
+      flow.spawn({shape:'dot',r:3.5,fill:'#7fd8ff',speed:170,route:[up?[206,164]:[212,216],[rand(250,470),rand(150,200)]]});}}
+    // amylase sparkles (only if the meal has starch)
+    const starch=F().carb>=30&&STATE.food!=='apple';
+    if(starch&&c>3.5&&c<8){sparkT-=dt;if(sparkT<=0){sparkT=.35;const x=rand(260,460),y=rand(150,200);
+      flow.spawn({shape:'diamond',r:4,fill:'#fff',speed:24,route:[[x,y],[x,y-14]]});}}
+    amyl.forEach(a=>a.setAttribute('opacity',starch?ramp(c,3.2,4)*(1-ramp(c,10,11)):0));
+    flow.update(dt);
+    // caption
+    let cap;
+    if(c<1.6) cap='<b>Raw material arrives:</b> food enters the mouth';
+    else if(c<3.2) cap='<b>Mechanical digestion:</b> teeth cut and grind food into smaller pieces';
+    else if(c<7) cap=starch?'<b>Chemical digestion:</b> saliva mixes in; amylase starts breaking starch':'<b>Saliva</b> moistens the food (little or no starch in this meal for amylase)';
+    else if(c<9) cap='<b>Tongue</b> rolls everything into a soft <b>bolus</b>';
+    else cap='<b>Swallow:</b> the bolus is pushed back towards the oesophagus';
+    sc.setCap(cap);
+  }
+  return {update,warm:5};
+}
+
+/* ============ STAGE 2: OESOPHAGUS ============ */
+function sceneOesophagus(svg,sc){
+  svg.setAttribute('viewBox','0 0 720 400');
+  svg.innerHTML=`
+  <path d="M250 342 C280 326 440 326 470 342 C520 368 540 400 540 400 L180 400 C200 368 230 352 250 342Z" fill="#e8c35a" opacity=".55"/>
+  <text x="360" y="388" text-anchor="middle" class="lbl">Stomach</text>
+  <path class="muscle" fill="#c2506a"/>
+  <g class="rings"></g>
+  <path class="lumen" fill="#2a0f22"/>
+  <g class="bol"><circle r="20" stroke="#fff8" stroke-width="2"/><circle r="20" fill="#7fd8ff" opacity=".15"/></g>
+  <text x="360" y="18" text-anchor="middle" class="lbl-s">from the throat</text>
+  <g class="lbl-squeeze"><path d="M240 0 L300 0" stroke="#ffb3c4" stroke-width="2" marker-end="url(#arrowPink)"/>
+    <text x="232" y="-6" text-anchor="end" class="lbl" fill="#ffb3c4">Circular muscle squeezes</text><text x="232" y="10" text-anchor="end" class="lbl-s">behind the bolus</text></g>
+  <g class="lbl-relax"><text x="440" y="-4" class="lbl">Muscle relaxes</text><text x="440" y="12" class="lbl-s">ahead of the bolus</text></g>
+  <g class="les"><rect class="lesL" width="16" height="12" rx="4" fill="#ff8fa6"/><rect class="lesR" width="16" height="12" rx="4" fill="#ff8fa6"/></g>
+  <text x="420" y="326" class="lbl-s">Lower oesophageal sphincter</text>
+  <g transform="translate(600 70)">
+    <rect x="-70" y="-40" width="140" height="150" rx="16" fill="rgba(5,11,31,.6)" stroke="#ffffff22"/>
+    <g class="flipper" transform="rotate(180 0 30)">
+      <circle cx="0" cy="0" r="9" fill="none" stroke="#cfe0ff" stroke-width="2.5"/>
+      <path d="M0 9 L0 44 M0 18 L-16 32 M0 18 L16 32 M0 44 L-12 66 M0 44 L12 66" stroke="#cfe0ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <text x="0" y="86" text-anchor="middle" class="lbl-s">Works even</text><text x="0" y="100" text-anchor="middle" class="lbl-s">upside down</text>
+  </g>
+  <defs><marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffb3c4"/></marker></defs>`;
+  const muscle=$('.muscle',svg),lumen=$('.lumen',svg),rings=$('.rings',svg),bol=$('.bol',svg);
+  const sq=$('.lbl-squeeze',svg),rl=$('.lbl-relax',svg),lesL=$('.lesL',svg),lesR=$('.lesR',svg);
+  const ringEls=[];for(let i=0;i<24;i++)ringEls.push(el('line',{stroke:'#ff9ab3','stroke-width':2},rings));
+  const P=7.5,CX=360,BOT=335;
+  function update(dt,t){
+    const c=t%P;
+    const by=lerp(-40,380,ease(ramp(c,.3,6)));
+    const open=ramp(by,262,318)*(1-ramp(by,368,385));
+    const geo=y=>{const g1=gauss((y-by)/26),g2=gauss((y-(by-58))/24);
+      let lh=Math.max(3,7+21*g1-5*g2); if(y>300) lh*=lerp(.35,1,open);
+      return {lh,out:lh+15+11*g2,g2};};
+    let L='',R='',Li='',Ri='';
+    for(let y=0;y<=BOT;y+=5){const g=geo(y);L+=`${CX-g.out},${y} `;R=`${CX+g.out},${y} `+R;Li+=`${CX-g.lh},${y} `;Ri=`${CX+g.lh},${y} `+Ri;}
+    muscle.setAttribute('d','M'+L+'L'+R+'Z');lumen.setAttribute('d','M'+Li+'L'+Ri+'Z');
+    ringEls.forEach((r,i)=>{const y=i*14+4,g=geo(y);r.setAttribute('x1',CX-g.out+2);r.setAttribute('x2',CX-g.lh-1);r.setAttribute('y1',y);r.setAttribute('y2',y);
+      r.setAttribute('opacity',(.12+.8*g.g2).toFixed(2));
+      /* mirror on right side using stroke dash trick: draw as two segments via a path would be heavier; a second set below */});
+    // right side rings drawn as clones
+    if(!rings._r){rings._r=ringEls.map(()=>el('line',{stroke:'#ff9ab3','stroke-width':2},rings));}
+    rings._r.forEach((r,i)=>{const y=i*14+4,g=geo(y);r.setAttribute('x1',CX+g.lh+1);r.setAttribute('x2',CX+g.out-2);r.setAttribute('y1',y);r.setAttribute('y2',y);r.setAttribute('opacity',(.12+.8*g.g2).toFixed(2));});
+    bol.setAttribute('transform',`translate(${CX},${by})`);
+    bol.firstChild.setAttribute('fill',hexMix(foodCols()[0],'#cdefff',.3));
+    bol.setAttribute('opacity',1-ramp(by,350,375));
+    const show=by>40&&by<320;
+    sq.setAttribute('transform',`translate(0,${by-58})`);sq.setAttribute('opacity',show?1:0);
+    rl.setAttribute('transform',`translate(0,${by+44})`);rl.setAttribute('opacity',show&&by<270?1:0);
+    const g=geo(318);lesL.setAttribute('x',CX-g.out);lesL.setAttribute('y',312);lesR.setAttribute('x',CX+g.out-16);lesR.setAttribute('y',312);
+    sc.setCap(by<0?'Bolus enters the oesophagus':by<300?'<b>Peristalsis:</b> a wave of muscle contraction pushes the bolus down':by<370?'<b>Sphincter opens:</b> bolus enters the stomach, then it closes again':'Delivered. Total trip ≈ 5–10 seconds');
+  }
+  return {update,warm:2.6};
+}
+
+/* ============ STAGE 3: STOMACH ============ */
+function sceneStomach(svg,sc){
+  svg.setAttribute('viewBox','0 0 720 420');
+  const SD='M380 34 L380 96 C392 64 440 50 480 64 C540 86 562 160 550 230 C536 312 462 362 380 364 C318 366 266 348 234 322 L196 300 L196 266 L236 282 C280 300 340 300 380 280 C420 258 432 210 420 170 C412 140 396 122 384 112 Z';
+  svg.innerHTML=`
+  <defs><clipPath id="clipStomach"><path d="${SD}"/></clipPath>
+    <linearGradient id="phGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".5" stop-color="#7cff6b"/><stop offset="1" stop-color="#6b5bff"/></linearGradient></defs>
+  <path d="M196 283 C160 290 130 300 96 330 L84 318 C120 286 150 274 196 266Z" fill="#e8a0b4" opacity=".7"/>
+  <text x="70" y="352" class="lbl-s">to duodenum</text>
+  <g class="body">
+    <path d="${SD}" fill="#3a0f1e"/>
+    <g clip-path="url(#clipStomach)"><g class="contents"></g><g class="acid"></g></g>
+    <path d="${SD}" fill="none" stroke="#d9607e" stroke-width="14" stroke-linejoin="round"/>
+    <path class="wave" d="${SD}" fill="none" stroke="#ffb3c4" stroke-width="18" stroke-dasharray="70 2400" stroke-linecap="round" opacity=".75"/>
+    <path d="${SD}" fill="none" stroke="#ffd0dc" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/>
+  </g>
+  <g class="pylorus"><rect class="pyA" x="190" y="252" width="16" height="18" rx="5" fill="#ff8fa6"/><rect class="pyB" x="190" y="282" width="16" height="18" rx="5" fill="#ff8fa6"/></g>
+  <text x="150" y="246" class="lbl-s" text-anchor="middle">Pyloric sphincter</text>
+  <g class="drop"><circle r="16" stroke="#fff8" stroke-width="2"/></g>
+  <text x="560" y="40" class="lbl">Gastric glands</text><text x="560" y="56" class="lbl-s">release HCl + pepsin(ogen)</text>
+  <g transform="translate(20 30)">
+    <rect width="200" height="150" rx="16" fill="rgba(5,11,31,.65)" stroke="#9b7bff55"/>
+    <text x="14" y="24" class="lbl" fill="#c9b8ff">Pepsin at work</text>
+    <text x="14" y="40" class="lbl-s">protein → smaller peptides</text>
+    <g class="chain"></g><g class="pepsin"><circle r="11" fill="#9b7bff"/><path d="M0 0 L12 -6 L12 6 Z" fill="rgba(5,11,31,1)"/></g>
+    <text x="14" y="136" class="lbl-s">Acid unfolds proteins first</text>
+  </g>
+  <g transform="translate(640 120)">
+    <rect x="-10" y="0" width="20" height="210" rx="10" fill="url(#phGrad)" opacity=".85"/>
+    <text x="0" y="-10" text-anchor="middle" class="lbl-s">pH</text>
+    <text x="18" y="8" class="lbl-s">14</text><text x="18" y="108" class="lbl-s">7</text><text x="18" y="208" class="lbl-s">0</text>
+    <g transform="translate(0 168)"><path d="M-18 -6 L-10 0 L-18 6Z" fill="#fff"/><text x="-22" y="4" text-anchor="end" fill="#fff" font-size="12" font-weight="700">≈1.5–3.5</text></g>
+  </g>
+  <g class="germs-legend" transform="translate(470 395)"><circle r="6" fill="#5cf2a0"/><text x="12" y="4" class="lbl-s">microbes, many destroyed by acid</text></g>`;
+  const contents=$('.contents',svg),acidL=$('.acid',svg),wave=$('.wave',svg),bodyG=$('.body',svg);
+  const pyA=$('.pyA',svg),pyB=$('.pyB',svg),drop=$('.drop',svg),chainG=$('.chain',svg),pepsin=$('.pepsin',svg);
+  // a hidden mid-line through the stomach body; particles slosh along it
+  const mid=el('path',{d:'M470 110 C520 150 525 230 490 290 C455 335 400 336 350 322 C300 310 260 296 214 283',fill:'none'},svg);
+  const ML=mid.getTotalLength();
+  const parts=[];
+  for(let i=0;i<46;i++)parts.push({u:rand(0,1),v:rand(-1,1),ph:rand(0,6.28),sp:rand(.6,1.3),e:el('circle',{},contents),col:'#fff'});
+  const germs=[];for(let i=0;i<6;i++){const p=mid.getPointAtLength(rand(.1,.8)*ML);germs.push({x:p.x+rand(-14,14),y:p.y+rand(-18,18),e:el('g',{},contents)});
+    const g=germs[i].e;el('circle',{r:6,fill:'#5cf2a0'},g);for(let k=0;k<5;k++){const a=k*1.25;el('line',{x1:Math.cos(a)*6,y1:Math.sin(a)*6,x2:Math.cos(a)*9,y2:Math.sin(a)*9,stroke:'#5cf2a0','stroke-width':1.5},g);}}
+  const acid=new Flow(acidL), out=new Flow(svg);
+  const wallPts=[[470,70],[540,140],[548,240],[470,340],[360,358],[262,330],[400,270],[420,190]];
+  const beads=[];for(let i=0;i<9;i++)beads.push(el('circle',{r:7,fill:'#ff7aa8',stroke:'#fff7'},chainG));
+  let acidT=0,lastCyc=-1,pyT=0;
+  const P=14;
+  function update(dt,t){
+    const c=t%P,cyc=Math.floor(t/P);
+    if(cyc!==lastCyc){lastCyc=cyc;const cols=foodCols();parts.forEach((p,i)=>p.col=cols[i%cols.length]);}
+    const sc1=1+.018*Math.sin(t*2.2);
+    bodyG.setAttribute('transform',`translate(380 210) scale(${sc1.toFixed(3)}) translate(-380 -210)`);
+    wave.setAttribute('stroke-dashoffset',(-(t*160)%2470).toFixed(0));
+    const chy=ramp(c,1.2,10), app=ramp(c,.8,1.8)*(1-ramp(c,13.3,14));
+    parts.forEach(p=>{
+      let u=clamp(p.u+.12*Math.sin(t*1.3*p.sp+p.ph));
+      const pt=mid.getPointAtLength(u*ML),pt2=mid.getPointAtLength(Math.min(ML,u*ML+2));
+      const nx=-(pt2.y-pt.y),ny=pt2.x-pt.x,nl=Math.hypot(nx,ny)||1;
+      const off=p.v*lerp(34,40,chy)+Math.sin(t*2+p.ph)*6;
+      p.e.setAttribute('cx',(pt.x+nx/nl*off).toFixed(1));p.e.setAttribute('cy',(pt.y+ny/nl*off).toFixed(1));
+      p.e.setAttribute('r',lerp(9,4.5,chy).toFixed(1));
+      p.e.setAttribute('fill',hexMix(p.col,'#e9d6a2',chy));
+      p.e.setAttribute('opacity',(app*lerp(1,.85,chy)).toFixed(2));
+    });
+    germs.forEach((g,i)=>{const k=1-ramp(c,2+i*.8,3.2+i*.8);g.e.setAttribute('transform',`translate(${g.x},${g.y+Math.sin(t*3+i)*3}) scale(${(k*(1+.3*Math.sin(t*9+i)*(k<1&&k>0?1:0))).toFixed(2)})`);g.e.setAttribute('opacity',k*app);});
+    // incoming bolus
+    const dI=ramp(c,0,1.2);
+    drop.setAttribute('transform',`translate(${lerp(380,440,dI)},${lerp(10,150,dI)})`);drop.setAttribute('opacity',c<1.3?1:0);
+    drop.firstChild.setAttribute('fill',foodCols()[0]);
+    // acid released from glands in the wall
+    acidT-=dt;if(acidT<=0&&c>1){acidT=.12;const w=pick(wallPts);const a=rand(0,6.28);
+      acid.spawn({shape:'dot',r:2.6,fill:'var(--acid)',speed:30,route:[[w[0],w[1]],[w[0]+(380-w[0])*.18+Math.cos(a)*8,w[1]+(220-w[1])*.18+Math.sin(a)*8]]});}
+    acid.update(dt);
+    // pyloric sphincter opens briefly a few times per cycle
+    const pulses=[6,8.4,10.8,13];let open=0;pulses.forEach(p0=>{open=Math.max(open,ramp(c,p0,p0+.25)*(1-ramp(c,p0+.6,p0+.85)));});
+    pyA.setAttribute('y',252-8*open);pyB.setAttribute('y',282+8*open);
+    pyT-=dt;if(open>.6&&pyT<=0){pyT=.12;out.spawn({shape:'dot',r:4,fill:'#e9d6a2',speed:80,route:[[214,283],[190,283],[120,312],[80,330]]});}
+    out.update(dt);
+    // pepsin cutting a protein chain
+    const pc=(t%6)/6, px=lerp(14,200,pc);
+    pepsin.setAttribute('transform',`translate(${px} ${92+Math.sin(t*8)*2})`);
+    beads.forEach((b,i)=>{const bx=26+i*18;const cut1=px>bx&&i>=3?8*ramp(pc,.32,.45):0,cut2=px>bx&&i>=6?8*ramp(pc,.62,.75):0;
+      const gap=(i>=3?ramp(pc,.3,.45)*10:0)+(i>=6?ramp(pc,.6,.75)*10:0);
+      b.setAttribute('cx',bx+gap-10);b.setAttribute('cy',78+(cut1||cut2?Math.sin(t*4+i)*2:0));});
+    sc.setCap(c<1.3?'Bolus drops into the stomach':c<5?'<b>Churning:</b> muscular walls mix food with <b>acid</b> and <b>pepsin</b>':c<10?'Proteins → peptides · microbes destroyed · food becomes <b>chyme</b>':'<b>Pyloric sphincter</b> releases chyme in small squirts');
+  }
+  return {update,warm:7};
+}
+
+/* ============ STAGE 4: LIVER ============ */
+function sceneLiver(svg,sc){
+  svg.setAttribute('viewBox','0 0 760 420');
+  svg.innerHTML=`
+  <defs><linearGradient id="livG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6483b"/><stop offset="1" stop-color="#5e2622"/></linearGradient></defs>
+  <path d="M0 392 C60 380 100 360 150 312" stroke="var(--portal)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M0 250 C40 246 70 232 100 214" stroke="var(--blood)" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M590 82 C640 70 690 50 760 40" stroke="var(--vein)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M470 250 C520 300 560 340 640 404" stroke="var(--bile)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M86 130 C116 60 380 36 560 66 C640 80 664 118 622 150 C540 220 400 300 262 332 C160 354 66 270 86 130 Z" fill="url(#livG)" stroke="#e08a76" stroke-width="3"/>
+  <g class="stations">
+    <g transform="translate(140 100)"><rect width="130" height="78" rx="12" fill="rgba(5,11,31,.55)" stroke="#ffc94d88"/><text x="10" y="18" class="lbl" fill="#ffd77a" font-size="12">Glycogen store</text><g class="gly"></g></g>
+    <g transform="translate(290 84)"><rect width="124" height="64" rx="12" fill="rgba(5,11,31,.55)" stroke="#7fe7ff88"/><text x="10" y="18" class="lbl" fill="#9ff0ff" font-size="12">Vitamin &amp; iron store</text>
+      <g class="vit"><text x="14" y="44" fill="#9ff0ff" font-size="11" font-weight="700">A</text><text x="36" y="44" fill="#9ff0ff" font-size="11" font-weight="700">D</text><text x="58" y="44" fill="#9ff0ff" font-size="11" font-weight="700">B12</text><text x="90" y="44" fill="#9ff0ff" font-size="11" font-weight="700">Fe</text></g></g>
+    <g transform="translate(432 86)"><rect width="128" height="64" rx="12" fill="rgba(5,11,31,.55)" stroke="#ffffff66"/><text x="10" y="18" class="lbl" font-size="12">Detox lab</text><text x="10" y="36" class="lbl-s">drugs, alcohol, toxins</text><text x="10" y="52" class="lbl-s">→ processed</text></g>
+    <g transform="translate(250 184)"><rect width="128" height="60" rx="12" fill="rgba(5,11,31,.55)" stroke="#d58bff88"/><text x="10" y="18" class="lbl" fill="#e2b3ff" font-size="12">Urea unit</text><text x="10" y="36" class="lbl-s">extra amino acids →</text><text x="10" y="50" class="lbl-s">ammonia → urea</text></g>
+    <g transform="translate(398 176)"><rect width="118" height="60" rx="12" fill="rgba(5,11,31,.55)" stroke="#a6e04a88"/><text x="10" y="18" class="lbl" fill="#c8f07a" font-size="12">Bile factory</text><text x="10" y="36" class="lbl-s">bile salts help</text><text x="10" y="50" class="lbl-s">emulsify fat</text></g>
+  </g>
+  <g class="flowL"></g>
+  <text x="8" y="372" class="lbl" fill="#d9b3ff">Hepatic portal vein</text><text x="8" y="388" class="lbl-s">nutrient-rich blood FROM the intestines</text>
+  <text x="8" y="236" class="lbl" fill="#ff9aa5">Hepatic artery</text><text x="8" y="270" class="lbl-s">oxygen-rich blood</text>
+  <text x="610" y="24" class="lbl" fill="#9bb6ff">Hepatic veins → heart</text><text x="610" y="100" class="lbl-s">processed, balanced blood</text>
+  <text x="560" y="396" class="lbl" fill="#c8f07a" text-anchor="end">Bile duct → gallbladder &amp; duodenum</text>
+  <g transform="translate(590 180)"><rect width="160" height="66" rx="12" fill="rgba(255,111,174,.08)" stroke="#ff6fae88" stroke-dasharray="4 3"/>
+    <text x="10" y="20" fill="#ff9bc8" font-size="11.5" font-weight="700">No food enters here.</text><text x="10" y="37" class="lbl-s">Only substances already</text><text x="10" y="52" class="lbl-s">absorbed into blood.</text></g>`;
+  const flow=new Flow($('.flowL',svg));
+  const gly=$('.gly',svg),granules=[];
+  for(let i=0;i<18;i++){const g=el('polygon',{points:hexPts(6),fill:'var(--carb)',opacity:0,transform:`translate(${16+(i%9)*13},${36+Math.floor(i/9)*16})`},gly);granules.push(g);}
+  let stored=0,spawnT=0,bileT=0,lastCyc=-1;
+  const ENTRY=[[0,392],[90,368],[150,312],[200,280]];
+  const OUT=[[575,165],[600,82],[760,40]];
+  function spawn(){
+    const f=F();const w={g:f.carb+10,a:f.protein+10,v:12,d:8};
+    const tot=w.g+w.a+w.v+w.d;let r=Math.random()*tot;
+    let type=r<w.g?'g':(r-=w.g)<w.a?'a':(r-=w.a)<w.v?'v':'d';
+    if(type==='g'){
+      if(Math.random()<.5) flow.spawn({shape:'glucose',r:6,speed:70,route:[...ENTRY,[205,160,.3,{opacity:0,fn:()=>{stored=Math.min(18,stored+1);}}]]});
+      else flow.spawn({shape:'glucose',r:6,speed:70,route:[...ENTRY,[230,200],[285,166],...OUT]});
+    }else if(type==='a'){
+      if(Math.random()<.5) flow.spawn({shape:'amino',r:5,speed:70,route:[...ENTRY,[230,200],[285,166],...OUT]});
+      else flow.spawn({shape:'amino',r:5,speed:70,route:[...ENTRY,[314,214,.6,{shape:'pill',text:'urea',w:34,bg:'#d58bff',fill:'#2a0a3a'}],[386,165],...OUT]});
+    }else if(type==='v'){
+      flow.spawn({shape:'diamond',r:5,fill:'#7fe7ff',speed:70,route:[...ENTRY,[352,124,.4,{opacity:0}]]});
+    }else{
+      const toBile=Math.random()<.5;
+      flow.spawn({shape:'pill',text:'drug',w:32,bg:'#ffffff',fill:'#1a2752',speed:65,
+        route:[...ENTRY,[496,126,.6,{shape:'pill',text:'safe',w:32,bg:'#7dffb0',fill:'#05331b'}],...(toBile?[[456,206],[470,250],[640,404]]:[[575,165],...OUT.slice(1)])]});
+    }
+  }
+  function update(dt,t){
+    const cyc=Math.floor(t/16);if(cyc!==lastCyc){lastCyc=cyc;stored=Math.min(stored,4);}
+    spawnT-=dt;if(spawnT<=0){spawnT=.42;spawn();}
+    bileT-=dt;if(bileT<=0){bileT=.3;flow.spawn({shape:'dot',r:4,fill:'var(--bile)',speed:55,route:[[456,214],[470,250],[560,340],[640,404]]});}
+    granules.forEach((g,i)=>g.setAttribute('opacity',i<stored?.95:.08));
+    flow.update(dt);
+    sc.setCap(stored<6?'<b>Portal vein</b> delivers absorbed nutrients to the liver first':'Glucose stored as <b>glycogen</b> · amino acids → <b>urea</b> · drugs processed · <b>bile</b> made');
+  }
+  return {update,warm:9};
+}
+
+/* ============ STAGE 5: GALLBLADDER & PANCREAS ============ */
+function sceneGallPanc(svg,sc){
+  svg.setAttribute('viewBox','0 0 760 430');
+  svg.innerHTML=`
+  <defs><clipPath id="gbClip"><path class="gbShape" d="M70 170 C50 220 70 280 120 284 C170 288 190 230 170 180 C160 154 140 140 124 140 C100 140 82 148 70 170Z"/></clipPath></defs>
+  <path d="M0 0 L270 0 C262 40 210 70 130 80 C70 88 24 72 0 60 Z" fill="#8f3f35" stroke="#e08a76" stroke-width="2"/>
+  <text x="12" y="28" class="lbl">Liver</text><text x="12" y="44" class="lbl-s">makes bile</text>
+  <path d="M170 78 L206 160 M160 160 L206 160 L290 330" stroke="#a6e04a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+  <text x="222" y="210" class="lbl-s" transform="rotate(64 222 210)">common bile duct</text>
+  <path d="M0 330 L760 330 L760 400 L0 400 Z" fill="#4a1a2c" stroke="#d9607e" stroke-width="3"/>
+  <text x="14" y="420" class="lbl">Duodenum (first part of small intestine) →</text>
+  <path d="M330 262 C360 228 450 236 540 220 C610 208 690 194 734 210 C740 232 704 246 640 256 C560 268 470 272 400 290 C360 300 330 292 330 262 Z" fill="#ffb3d1" opacity=".8" stroke="#ffd0e3"/>
+  <path d="M720 218 C640 232 520 246 420 262 C370 270 340 280 290 330" stroke="#ff8fbf" stroke-width="5" fill="none" opacity=".8"/>
+  <text x="560" y="300" class="lbl">Pancreas</text><text x="520" y="316" class="lbl-s">pancreatic duct → duodenum</text>
+  <path d="M380 110 L760 110" stroke="var(--blood)" stroke-width="18" stroke-linecap="round" opacity=".45"/>
+  <text x="430" y="94" class="lbl" fill="#ff9aa5">Blood vessel</text><text x="520" y="94" class="lbl-s">insulin &amp; glucagon go into the BLOOD</text>
+  <g class="islets">${[[420,268],[500,250],[580,238],[650,226],[700,214]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" opacity=".85" filter="url(#glow)"/>`).join('')}</g>
+  <g class="gb"><path d="M70 170 C50 220 70 280 120 284 C170 288 190 230 170 180 C160 154 140 140 124 140 C100 140 82 148 70 170Z" fill="#1d2a10"/>
+    <g clip-path="url(#gbClip)"><rect class="bileLevel" x="40" width="160" height="200" fill="#9be15d"/></g>
+    <path d="M70 170 C50 220 70 280 120 284 C170 288 190 230 170 180 C160 154 140 140 124 140 C100 140 82 148 70 170Z" fill="none" stroke="#d4ff8a" stroke-width="3"/></g>
+  <text x="28" y="312" class="lbl">Gallbladder</text><text x="28" y="328" class="lbl-s" fill="#d4ff8a"></text>
+  <text class="gbState" x="14" y="122" fill="#d4ff8a" font-size="11.5">storing &amp; concentrating</text>
+  <g class="fl"></g>
+  <g transform="translate(296 352)"><circle r="7" fill="#fff27a" opacity=".9"/></g>`;
+  const flow=new Flow($('.fl',svg));
+  const level=$('.bileLevel',svg),gb=$('.gb',svg),gbState=$('.gbState',svg);
+  let tC=0,tE=0,tH=0,tB=0,tX=0;
+  const P=14;
+  function emulsify(p){
+    if(p.o._bile){p.scale=.45;for(let k=0;k<3;k++){const y=p.y+rand(-14,14);flow.spawn({shape:'fat',r:7,cls:'f',scale:.45,speed:p.speed,route:[[p.x+rand(-8,8),y],[760,clamp(y,342,388)]]});}}
+  }
+  function update(dt,t){
+    const c=t%P;
+    const fillLv=ramp(c,0,6)*(1-.7*ramp(c,7,11))+.25;
+    const conc=ramp(c,1,6.5);
+    const squeeze=ramp(c,6.8,7.6)*(1-ramp(c,11,12.5));
+    level.setAttribute('y',(284-150*clamp(fillLv)).toFixed(1));
+    level.setAttribute('fill',hexMix('#c8f07a','#4f8a16',conc));
+    gb.setAttribute('transform',`translate(120 212) scale(${(1-.16*squeeze).toFixed(3)}) translate(-120 -212)`);
+    gbState.textContent=squeeze>.3?'squeezing bile out (signal: fatty chyme)':'storing & concentrating bile';
+    const bileOn=c>7&&c<12;
+    // bile trickles from liver into gallbladder; squeezed out on demand
+    tB-=dt;if(tB<=0){tB=.5;flow.spawn({shape:'dot',r:3.5,fill:'#c8f07a',speed:60,route:[[170,78],[206,160],[160,160],[140,190]]});}
+    if(bileOn){tX-=dt;if(tX<=0){tX=.15;flow.spawn({shape:'dot',r:4,fill:'#6fbf2a',speed:110,route:[[150,165],[206,160],[290,330],[300,348],[rand(320,460),rand(340,390)]]});}}
+    // chyme: acidic on the left, neutralised after bicarbonate joins
+    tC-=dt;if(tC<=0){tC=.32;const y=rand(342,388);
+      flow.spawn({shape:'dot',r:5,fill:'#ff6b5e',speed:60,route:[[-10,y],[310,y,0,{fill:'#e9d6a2'}],[770,y]]});
+      if(Math.random()<.45){const y2=rand(346,384);const fp=flow.spawn({shape:'fat',r:12,speed:60,route:[[-10,y2],[330,y2,0,{fn:emulsify}],[770,y2]]});fp.o._bile=false;fp._f=true;}}
+    flow.parts.forEach(p=>{if(p._f&&p.i===0) p.o._bile=bileOn;});
+    // enzymes + bicarbonate down the pancreatic duct
+    tE-=dt;if(tE<=0){tE=.22;const r=Math.random();
+      const o=r<.25?{shape:'label',text:'HCO₃⁻',fill:'#ffffff',size:10}:r<.5?{shape:'dot',r:4,fill:'#5ec8ff'}:r<.75?{shape:'dot',r:4,fill:'#ffa040'}:{shape:'dot',r:4,fill:'#c9a0ff'};
+      flow.spawn({...o,speed:90,route:[[720,218],[640,232],[520,246],[420,262],[370,272],[290,330],[300,350],[rand(300,420),rand(342,388)]]});}
+    // hormones from islets into blood
+    tH-=dt;if(tH<=0){tH=.6;const isl=pick([[420,268],[500,250],[580,238],[650,226],[700,214]]);const ins=Math.random()<.5;
+      flow.spawn({shape:'diamond',r:5,fill:ins?'#5ec8ff':'#ff8fd0',speed:50,route:[[isl[0],isl[1]],[isl[0],112],[760,112]]});}
+    flow.update(dt);
+    sc.setCap(c<6.8?'<b>Gallbladder</b> stores and concentrates bile · <b>pancreas</b> sends enzymes + bicarbonate':bileOn?'Fatty chyme arrives: bile <b>emulsifies</b> big fat drops into tiny droplets':'<b>Bicarbonate</b> neutralises acidic chyme so enzymes can work');
+  }
+  return {update,warm:9};
+}
+
+/* ============ STAGE 6: SMALL INTESTINE ============ */
+function sceneSmall(svg,sc){
+  svg.setAttribute('viewBox','0 0 800 470');
+  const VX=[120,260,400,540,680];
+  const villus=cx=>`M${cx-38} 330 L${cx-38} 228 C${cx-38} 184 ${cx+38} 184 ${cx+38} 228 L${cx+38} 330 Z`;
+  svg.innerHTML=`
+  <defs><linearGradient id="lumenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1430"/><stop offset="1" stop-color="#22091c"/></linearGradient>
+    <linearGradient id="bvG" gradientUnits="userSpaceOnUse" x1="800" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#b06cff"/></linearGradient></defs>
+  <rect x="0" y="20" width="800" height="320" fill="url(#lumenG)"/>
+  <rect x="0" y="14" width="800" height="10" fill="#d9607e" opacity=".8"/>
+  <text x="16" y="46" class="lbl" fill="#ffc3d4">Lumen: chyme flows →</text>
+  <text x="784" y="46" class="lbl-s" text-anchor="end">undigested residue → large intestine</text>
+  <g class="villi">${VX.map(cx=>`
+    <path d="${villus(cx)}" fill="none" stroke="#ffc3d4" stroke-width="7" stroke-dasharray="1.4 2.6" opacity=".8"/>
+    <path d="${villus(cx)}" fill="#d9607e" fill-opacity=".55" stroke="#ff9ab3" stroke-width="2"/>
+    <path d="M${cx-22} 370 L${cx-22} 232 C${cx-22} 208 ${cx+22} 208 ${cx+22} 232 L${cx+22} 370" fill="none" stroke="var(--blood)" stroke-width="3.5" opacity=".9"/>
+    <path d="M${cx-22} 260 L${cx+22} 250 M${cx-22} 296 L${cx+22} 286" stroke="var(--blood)" stroke-width="1.6" opacity=".6"/>
+    <path d="M${cx} 420 L${cx} 226" stroke="var(--lymph)" stroke-width="6" stroke-linecap="round" opacity=".85"/>`).join('')}</g>
+  <rect x="0" y="330" width="800" height="16" fill="#b8486a" opacity=".6"/>
+  <path d="M0 372 L800 372" stroke="url(#bvG)" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+  <path d="M0 420 L800 420" stroke="var(--lymph)" stroke-width="10" stroke-dasharray="14 6" opacity=".55"/>
+  <text x="12" y="398" class="lbl" fill="#d9b3ff">← Blood capillaries → hepatic portal vein → liver</text>
+  <text x="12" y="448" class="lbl" fill="#8dffc0">← Lacteals → lymph vessels → thoracic duct → blood near the heart</text>
+  <g transform="translate(560 248)"><text x="0" y="0" class="lbl-s" fill="#ffd0dc"></text></g>
+  <text x="${VX[4]}" y="168" class="lbl-s" fill="#ffd0dc" text-anchor="middle">villus</text>
+  <text x="${VX[4]}" y="181" class="lbl-s" fill="#ffd0dc" text-anchor="middle">fuzzy edge = microvilli</text>
+  <text x="${VX[0]+28}" y="300" class="lbl-s" fill="#8dffc0" transform="rotate(-90 ${VX[0]+28} 300)">lacteal</text>
+  <text x="${VX[0]-30}" y="318" class="lbl-s" fill="#ff9aa5" transform="rotate(-90 ${VX[0]-30} 318)">capillary</text>
+  <g class="fl"></g>`;
+  const flow=new Flow($('.fl',svg));
+  let tS=0,tD=0;
+  function spawn(){
+    const f=F();const fib={apple:28,bread:12,burger:10,rice:5,chicken:2,egg:2}[STATE.food]||4;
+    const w=[f.carb+3,f.protein+3,f.fat+3,fib];const tot=w.reduce((a,b)=>a+b);let r=Math.random()*tot,ty=0;
+    while(r>w[ty]){r-=w[ty];ty++;}
+    const cx=pick(VX),y0=rand(60,160),sp=rand(62,80);
+    if(ty===0){ // carbohydrate: starch fragment → glucose → capillary
+      flow.spawn({cls:'p-carb',shape:'glucose',r:9,fill:'#ffe9a8',speed:sp,route:[[-10,y0],[cx-60,y0],[cx-6,178,0,{r:5.5,fill:'var(--carb)'}],[cx-10,214],[cx-22,240],[cx-22,372],[-20,372]]});
+    }else if(ty===1){ // protein: peptide → amino acid → capillary
+      flow.spawn({cls:'p-protein',shape:'amino',r:8,fill:'#ffc0d6',speed:sp,route:[[-10,y0],[cx-60,y0],[cx+6,178,0,{r:4.5,fill:'var(--protein)'}],[cx+10,214],[cx+22,240],[cx+22,372],[-20,372]]});
+    }else if(ty===2){ // fat: droplet → emulsified (bile) → absorbed → chylomicron → lacteal
+      flow.spawn({cls:'p-fat',shape:'fat',r:12,speed:sp*.9,route:[[-10,y0],[cx-90,y0,0,{r:6,fn:p=>{p.inner.firstChild.setAttribute('stroke','var(--bile)');p.inner.firstChild.setAttribute('stroke-width',2.5);}}],[cx,180],[cx,212,.25,{shape:'chylo',r:7}],[cx,300],[cx,420],[-20,420]]});
+    }else{ // fibre: not digested, continues to the large intestine
+      flow.spawn({cls:'p-fibre',shape:'rod',r:10,speed:50,route:[[-10,y0],[810,y0+rand(-20,20)]]});
+    }
+  }
+  function update(dt,t){
+    tS-=dt;if(tS<=0){tS=.2;spawn();}
+    tD-=dt;if(tD<=0){tD=.15;const y=rand(40,170);flow.spawn({shape:'dot',r:2,fill:'#e9d6a2',opacity:.3,speed:55,route:[[-5,y],[805,y+rand(-10,10)]]});}
+    flow.update(dt);
+    const c=t%15;
+    sc.setCap(c<5?'Enzymes finish digestion at the <b>brush border</b> of the villi':c<10?'<b style="color:var(--carb)">Glucose</b> and <b style="color:var(--protein)">amino acids</b> enter <b style="color:var(--blood)">blood capillaries</b>':'<b style="color:var(--fat)">Fats</b> are repackaged as chylomicrons and enter <b style="color:var(--lymph)">lacteals</b>');
+  }
+  return {update,warm:10};
+}
+
+/* ============ STAGE 7: BLOOD CIRCULATION ============ */
+function sceneBlood(svg,sc){
+  svg.setAttribute('viewBox','0 0 800 470');
+  const N={gut:[400,420],liver:[150,300],heart:[400,215],lungs:[400,62],brain:[130,78],muscle:[670,86],hmus:[670,215],tissue:[670,345]};
+  const V={
+    portal:[[360,410],[260,392],[180,330]],
+    hv:[[180,280],[260,238],[372,220]],
+    brain:[[388,196],[260,118],[176,86]],
+    muscle:[[414,196],[540,120],[622,92]],
+    hmus:[[432,215],[622,215]],
+    tissue:[[414,234],[540,322],[622,342]],
+    lymph:[[440,410],[520,392],[548,300],[520,186],[460,150],[420,186]]
+  };
+  const poly=(pts)=>pts.map(p=>p.join(',')).join(' ');
+  const node=(k,label,sub,col,w=150)=>{const [x,y]=N[k];return `<g class="node" data-n="${k}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-22" width="${w}" height="44" rx="14" fill="rgba(5,11,31,.82)" stroke="${col}" stroke-width="2"/><text y="-3" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${label}</text><text y="13" text-anchor="middle" class="lbl-s">${sub}</text></g>`;};
+  svg.innerHTML=`
+  <polyline points="${poly(V.portal)}" fill="none" stroke="var(--portal)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+  <polyline points="${poly(V.hv)}" fill="none" stroke="var(--vein)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+  <polyline points="${poly(V.brain)}" fill="none" stroke="var(--blood)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+  <polyline points="${poly(V.muscle)}" fill="none" stroke="var(--blood)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+  <polyline points="${poly(V.hmus)}" fill="none" stroke="var(--blood)" stroke-width="9" stroke-linecap="round" opacity=".5"/>
+  <polyline points="${poly(V.tissue)}" fill="none" stroke="var(--blood)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+  <polyline points="${poly(V.lymph)}" fill="none" stroke="var(--lymph)" stroke-width="8" stroke-dasharray="12 6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <path d="M392 190 L392 84 M408 84 L408 190" stroke="#8fb0ff" stroke-width="6" opacity=".35"/>
+  <text x="214" y="372" class="lbl" fill="#d9b3ff" transform="rotate(-18 214 372)">hepatic portal vein</text>
+  <text x="560" y="262" class="lbl" fill="#8dffc0">lymph (thoracic duct)</text>
+  <text x="250" y="226" class="lbl-s" fill="#9bb6ff">hepatic veins</text>
+  ${node('gut','Small intestine','absorption','#ff7aa8',170)}
+  ${node('liver','Liver','process & balance','#e08a76')}
+  ${node('lungs','Lungs','pick up oxygen','#7fd3ff')}
+  ${node('brain','Brain','glucose-hungry','#ff9bd2')}
+  ${node('muscle','Muscles','fuel + repair','#ff8a5c')}
+  ${node('hmus','Heart muscle','loves fatty acids','#ff4d5e')}
+  ${node('tissue','Other tissues','skin, bone, fat stores…','#9b7bff',170)}
+  <g transform="translate(400 215)" class="heartG"><path d="M0 26 C-18 12 -32 2 -30 -12 C-28 -24 -10 -26 0 -12 C10 -26 28 -24 30 -12 C32 2 18 12 0 26Z" fill="#ff4d5e" stroke="#ffb0b8" stroke-width="2" filter="url(#glow)"/><text y="44" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Heart pump</text></g>
+  <g class="fl"></g>`;
+  const flow=new Flow($('.fl',svg));
+  const heart=$('.heartG',svg);
+  const nodes={};$$('.node',svg).forEach(n=>nodes[n.dataset.n]={g:n,hit:0,rect:n.querySelector('rect')});
+  const hit=(k,txt,col)=>p=>{nodes[k].hit=1;const [x,y]=N[k];
+    flow.spawn({shape:'label',text:txt,fill:col,size:11,speed:22,route:[[x+rand(-30,30),y-26],[x+rand(-30,30),y-56]]});};
+  const viaHeart=dest=>[...V[dest]];
+  const DEST={glucose:[['brain',.45],['muscle',.3],['hmus',.1],['tissue',.15]],amino:[['muscle',.45],['tissue',.45],['brain',.1]],chylo:[['muscle',.35],['hmus',.3],['tissue',.35]],vit:[['tissue',.5],['brain',.25],['muscle',.25]]};
+  const LBL={glucose:['+glucose','#ffc94d'],amino:['+amino acids','#ff7aa8'],chylo:['+fatty acids','#ffa040'],vit:['+vitamins','#7fe7ff']};
+  const chooseDest=type=>{let r=Math.random();for(const [k,w] of DEST[type]){if((r-=w)<=0)return k;}return DEST[type][0][0];};
+  let tS=0;
+  function spawn(){
+    const f=F();const w=[f.carb+5,f.protein+5,f.fat+5,10];const tot=w.reduce((a,b)=>a+b);let r=Math.random()*tot,i=0;while(r>w[i]){r-=w[i];i++;}
+    const type=['glucose','amino','chylo','vit'][i];
+    const dest=chooseDest(type);const [txt,col]=LBL[type];
+    const shape={glucose:'glucose',amino:'amino',chylo:'chylo',vit:'diamond'}[type];
+    const end=[...viaHeart(dest).slice(1).map(p=>[p[0],p[1]])];
+    end[end.length-1]=[...end[end.length-1],0,{fn:hit(dest,txt,col),opacity:.0}];
+    if(type==='chylo'){
+      flow.spawn({shape,r:6,speed:85,route:[...V.lymph,[400,215,.15],...end]});
+    }else{
+      const stored=type==='glucose'&&Math.random()<.25;
+      const base=[...V.portal,[150,300,.45,stored?{opacity:.0,fn:hit('liver','glycogen','#ffc94d')}:null]];
+      if(stored){flow.spawn({shape,r:6,fill:type==='vit'?'#7fe7ff':undefined,speed:85,route:base});}
+      else flow.spawn({shape,r:type==='vit'?5:6,fill:type==='vit'?'#7fe7ff':undefined,speed:85,route:[...base,...V.hv.slice(0),[400,215,.15],...end]});
+    }
+  }
+  function update(dt,t){
+    tS-=dt;if(tS<=0){tS=.3;spawn();}
+    const beat=1+.07*Math.max(0,Math.sin(t*7.5))**6;
+    heart.setAttribute('transform',`translate(400 215) scale(${beat.toFixed(3)})`);
+    for(const k in nodes){const n=nodes[k];n.hit=Math.max(0,n.hit-dt*2.2);n.g.setAttribute('transform',`translate(${N[k][0]} ${N[k][1]}) scale(${(1+.06*n.hit).toFixed(3)})`);n.rect.setAttribute('fill',`rgba(${Math.round(5+60*n.hit)},${Math.round(11+40*n.hit)},${Math.round(31+60*n.hit)},.85)`);}
+    flow.update(dt);
+    const c=t%12;
+    sc.setCap(c<4?'<b style="color:var(--portal)">Portal vein</b>: gut → liver first':c<8?'<b>Heart</b> pumps processed blood to every organ':'<b style="color:var(--lymph)">Lymph</b> carries chylomicrons, joining the blood near the heart');
+  }
+  return {update,warm:10};
+}
+
+/* ============ STAGE 8: CELLS ============ */
+function sceneCells(svg,sc){
+  svg.setAttribute('viewBox','0 0 800 470');
+  svg.innerHTML=`
+  <g class="cellview" opacity="0">
+    <rect x="16" y="0" width="52" height="470" fill="#5a1220" opacity=".9"/><rect x="16" y="0" width="52" height="470" fill="none" stroke="#ff4d5e" stroke-width="3"/>
+    <text x="47" y="452" text-anchor="start" class="lbl-s" fill="#ffd0d6" transform="rotate(-90 47 452)">arriving blood: glucose, O₂</text>
+    <rect x="732" y="0" width="52" height="470" fill="#1c2a5e" opacity=".9"/><rect x="732" y="0" width="52" height="470" fill="none" stroke="#5d8bff" stroke-width="3"/>
+    <text x="763" y="452" text-anchor="start" class="lbl-s" fill="#cfdcff" transform="rotate(-90 763 452)">blood with CO₂ → lungs</text>
+    <ellipse cx="400" cy="240" rx="292" ry="190" fill="url(#cellGrad)" stroke="#7fa8ff" stroke-width="6"/>
+    <ellipse cx="400" cy="240" rx="292" ry="190" fill="none" stroke="#c9dbff" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <g transform="translate(500 140)"><circle r="56" fill="#5b3fa8" opacity=".8" stroke="#b9a4ff" stroke-width="3"/><circle cx="12" cy="-8" r="16" fill="#3a2479"/><text y="74" text-anchor="middle" class="lbl-s">nucleus</text></g>
+    <g class="mito m1" transform="translate(330 316) rotate(-14)"><ellipse rx="78" ry="36" fill="#ff8a5c" opacity=".85" stroke="#ffd0b8" stroke-width="3"/><path d="M-60 0 C-52 -22 -44 22 -36 0 C-28 -22 -20 22 -12 0 C-4 -22 4 22 12 0 C20 -22 28 22 36 0 C44 -22 52 22 60 0" stroke="#ffe0cc" stroke-width="2.5" fill="none"/></g>
+    <g class="mito m2" transform="translate(560 330) rotate(10)"><ellipse rx="62" ry="30" fill="#ff8a5c" opacity=".85" stroke="#ffd0b8" stroke-width="3"/><path d="M-46 0 C-38 -18 -30 18 -22 0 C-14 -18 -6 18 2 0 C10 -18 18 18 26 0 C34 -18 42 18 46 0" stroke="#ffe0cc" stroke-width="2.5" fill="none"/></g>
+    <text x="440" y="400" text-anchor="middle" class="lbl" fill="#ffd0b8">Mitochondria: the power plants</text>
+    <rect x="102" y="226" width="20" height="28" rx="6" fill="#ffc94d" opacity=".9"/><text x="132" y="222" class="lbl-s">glucose transporter</text>
+    <g transform="translate(210 200)"><circle r="20" fill="none" stroke="#ffc94d" stroke-dasharray="3 4"/><text y="36" text-anchor="middle" class="lbl-s">glycolysis</text></g>
+    <g class="ribo"></g><text x="404" y="98" class="lbl-s" text-anchor="middle">ribosomes build proteins</text>
+    <g class="heat"></g>
+    <g transform="translate(758 46)"><path d="M-6 -8 C-22 -10 -28 6 -26 22 C-24 34 -10 34 -4 26 Z M6 -8 C22 -10 28 6 26 22 C24 34 10 34 4 26 Z" fill="#7fd3ff" opacity=".7"/></g>
+    <text x="728" y="30" text-anchor="end" class="lbl" fill="#cfe0ff">lungs: CO₂ breathed out</text>
+    <text x="240" y="440" class="lbl-s">ATP powers: </text><text x="322" y="440" class="lbl-s" fill="#fff27a">contraction · building molecules · pumping ions</text>
+    <g class="fl"></g>
+  </g>
+  <g class="intro">
+    <g class="introBody">
+      <ellipse cx="400" cy="70" rx="22" ry="27" fill="#1b3170" stroke="#4de1ff88"/>
+      <path d="M372 100 C390 94 410 94 428 100 L440 230 C440 260 430 280 420 290 L380 290 C370 280 360 260 360 230 Z" fill="#1b3170" stroke="#4de1ff88"/>
+      <path d="M380 290 L372 430 L392 430 L400 300 L408 430 L428 430 L420 290Z" fill="#1b3170" stroke="#4de1ff88"/>
+      <ellipse cx="386" cy="350" rx="8" ry="26" fill="#ff8a5c" opacity=".85"/>
+      <circle cx="386" cy="350" r="4" fill="#fff" filter="url(#glowBig)"/>
+    </g>
+    <text class="introTxt" x="460" y="352" fill="#fff" font-size="14">Zooming into a muscle cell…</text>
+  </g>`;
+  const cellv=$('.cellview',svg),intro=$('.intro',svg),introBody=$('.introBody',svg),introTxt=$('.introTxt',svg);
+  const flow=new Flow($('.fl',svg)),heat=$('.heat',svg),ribo=$('.ribo',svg);
+  const heatRings=[];[[330,316],[560,330]].forEach(([x,y])=>{for(let i=0;i<3;i++)heatRings.push({x,y,o:i/3,e:el('ellipse',{cx:x,cy:y,fill:'none',stroke:'#ff9a4d','stroke-width':2,'stroke-dasharray':'6 6'},heat)});});
+  const chain=[];for(let i=0;i<10;i++)chain.push(el('circle',{cx:360+i*11,cy:114+Math.sin(i)*4,r:4.5,fill:'var(--protein)',opacity:0},ribo));
+  let built=0,tG=0,tO=0,tA=0,tR=0;
+  const MITO=[[330,316],[560,330]];
+  const toLungs=(x,y)=>[[x,y],[690,y],[758,y],[758,70],[758,-10]];
+  function mitoBurst(m){
+    for(let k=0;k<3;k++){const tgt=pick([[220,150],[640,230],[190,330],[450,250]]);
+      flow.spawn({shape:'pill',text:'ATP',w:30,bg:'#fff27a',fill:'#3a2a00',speed:90,route:[[m[0]+rand(-20,20),m[1]+rand(-10,10)],[tgt[0]+rand(-20,20),tgt[1]+rand(-12,12),.2]]});}
+    flow.spawn({shape:'label',text:'CO₂',fill:'#cfd8e8',size:11,speed:85,route:toLungs(m[0]+30,m[1]-10)});
+    flow.spawn({shape:'label',text:'H₂O',fill:'#7fd8ff',size:10,speed:40,route:[[m[0]-20,m[1]+16],[m[0]-50,m[1]+50]]});
+  }
+  function update(dt,t){
+    // intro zoom: body → cell
+    const z=ease(ramp(t,.8,3));
+    introBody.setAttribute('transform',`translate(386 350) scale(${lerp(1,22,z).toFixed(2)}) translate(-386 -350)`);
+    intro.setAttribute('opacity',(1-ramp(t,2.3,3)).toFixed(2));
+    introTxt.setAttribute('opacity',(1-ramp(t,.8,1.6)).toFixed(2));
+    cellv.setAttribute('opacity',ramp(t,2.3,3.2).toFixed(2));
+    if(t<2.6){sc.setCap('Zooming from the body into a single <b>muscle cell</b>…');return;}
+    // capillary blood cells flow past
+    tR-=dt;if(tR<=0){tR=.35;flow.spawn({shape:'rbc',r:7,speed:90,route:[[42,-10],[42,480]]});}
+    tG-=dt;if(tG<=0){tG=.9;const y=rand(60,400);
+      flow.spawn({shape:'glucose',r:7,speed:95,route:[[42,y],[112,240,.15],[210,200,.35,{opacity:0,fn:p=>{
+        MITO.forEach(m=>flow.spawn({shape:'dot',r:4,fill:'var(--carb)',speed:80,route:[[210,200],[m[0],m[1],.3,{opacity:0,fn:()=>mitoBurst(m)}]]}));
+        flow.spawn({shape:'pill',text:'2 ATP',w:38,bg:'#fff27a',fill:'#3a2a00',speed:30,route:[[210,180],[210,150,.3]]});}}]]});}
+    tO-=dt;if(tO<=0){tO=.45;const y=rand(60,420),m=pick(MITO);
+      flow.spawn({shape:'label',text:'O₂',fill:'#8fd8ff',size:12,speed:95,route:[[42,y],[112,clamp(y,120,360)],[m[0]+rand(-30,30),m[1]+rand(-8,8),0,{opacity:0}]]});}
+    tA-=dt;if(tA<=0){tA=1.3;flow.spawn({shape:'amino',r:5,speed:90,route:[[42,rand(80,200)],[112,200],[360+Math.min(built,9)*11,114,0,{opacity:0,fn:()=>{built++;if(built>12)built=0;}}]]});}
+    chain.forEach((c,i)=>c.setAttribute('opacity',i<built?1:.12));
+    heatRings.forEach(h=>{const k=((t*.45+h.o)%1);h.e.setAttribute('rx',60+k*70);h.e.setAttribute('ry',30+k*40);h.e.setAttribute('opacity',((1-k)*.7).toFixed(2));});
+    flow.update(dt);
+    const c=(t-2.6)%12;
+    sc.setCap(c<4?'<b style="color:var(--carb)">Glucose</b> enters and is split; fragments go to the <b>mitochondria</b>':c<8?'With <b style="color:#8fd8ff">oxygen</b>, mitochondria make <b style="color:var(--atp)">ATP</b> + heat + water':'<b>CO₂</b> (metabolic waste) leaves in blood → lungs → breathed out');
+  }
+  return {update,warm:9};
+}
+
+/* ============ STAGE 9: LARGE INTESTINE ============ */
+function sceneLarge(svg,sc){
+  svg.setAttribute('viewBox','0 0 800 450');
+  const CD='M150 392 L150 116 C150 84 170 72 200 72 L600 72 C632 72 650 86 650 116 L650 300 C650 360 610 378 560 378 C506 378 476 360 446 380 C426 394 412 410 406 452';
+  svg.innerHTML=`
+  <path d="M0 392 L150 392" stroke="#ff7aa8" stroke-width="30" stroke-linecap="round" opacity=".55"/>
+  <text x="8" y="428" class="lbl-s">from small intestine</text>
+  <path d="M138 410 C128 430 130 444 140 446" stroke="#a87650" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/><text x="90" y="460" class="lbl-s" opacity="0">appendix</text>
+  <path class="colon" d="${CD}" stroke="#8a5a3c" stroke-width="70" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${CD}" stroke="#b07a52" stroke-width="70" fill="none" stroke-dasharray="3 24" opacity=".8"/>
+  <path d="${CD}" stroke="#2b160f" stroke-width="48" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${CD}" stroke="#5d8bff" stroke-width="82" fill="none" stroke-dasharray="1 9" opacity=".35" stroke-linejoin="round"/>
+  <g class="bact"></g><g class="contents"></g><g class="fl"></g>
+  <text x="114" y="250" class="lbl" fill="#9fdcff" text-anchor="end">liquid</text>
+  <text x="400" y="30" class="lbl" fill="#d9b48a" text-anchor="middle">semi-solid</text>
+  <text x="696" y="230" class="lbl" fill="#c7905e">formed stool</text>
+  <text x="430" y="440" class="lbl-s">→ rectum</text>
+  <g transform="translate(222 130)">
+    <rect width="356" height="178" rx="18" fill="rgba(5,11,31,.6)" stroke="#ffffff1a"/>
+    <text x="18" y="28" class="lbl-b" font-size="14">Inside the recovery plant</text>
+    <circle cx="28" cy="54" r="6" fill="var(--water)"/><text x="42" y="58" class="lbl">Water + electrolytes (Na⁺) → blood</text>
+    <rect x="20" y="76" width="16" height="7" rx="3.5" fill="#5cf2a0"/><text x="42" y="84" class="lbl">Gut bacteria ferment fibre</text>
+    <circle cx="28" cy="106" r="5" fill="none" stroke="#cfe0ff"/><text x="42" y="110" class="lbl">Gases + short-chain fatty acids</text>
+    <path d="M28 126 L34 132 L28 138 L22 132Z" fill="#7fe7ff"/><text x="42" y="136" class="lbl">Some vitamins (K, some B)</text>
+    <text x="18" y="164" class="lbl-s">water content</text><rect x="104" y="154" width="230" height="12" rx="6" fill="rgba(255,255,255,.08)"/><rect class="wbar" x="104" y="154" width="230" height="12" rx="6" fill="var(--water)"/>
+  </g>`;
+  const path=el('path',{d:CD,fill:'none'},svg);const PL=path.getTotalLength();
+  const contents=$('.contents',svg),bactG=$('.bact',svg),flow=new Flow($('.fl',svg)),wbar=$('.wbar',svg);
+  const blobs=[];let tS=0,tW=0,tB=0;
+  const bact=[];const BC=['#5cf2a0','#b98bff','#7fe7ff','#ffd166','#ff8fd0'];
+  for(let i=0;i<44;i++){const f=rand(.1,.92),off=rand(-17,17),g=el('g',{},bactG);const col=pick(BC);
+    if(Math.random()<.6)el('rect',{x:-7,y:-2.5,width:14,height:5,rx:2.5,fill:col},g);else el('circle',{r:3.5,fill:col},g);
+    bact.push({f,off,g,ph:rand(0,6.28),rot:rand(0,180)});}
+  const ptAt=f=>{const L=clamp(f)*PL,p=path.getPointAtLength(L),q=path.getPointAtLength(Math.min(PL,L+1));const nx=-(q.y-p.y),ny=q.x-p.x,n=Math.hypot(nx,ny)||1;return {x:p.x,y:p.y,nx:nx/n,ny:ny/n};};
+  function update(dt,t){
+    tS-=dt;if(tS<=0){tS=.75;blobs.push({f:0,off:rand(-8,8),e:el('ellipse',{},contents),ph:rand(0,6)});}
+    for(let i=blobs.length-1;i>=0;i--){const b=blobs[i];b.f+=dt*.05;
+      if(b.f>1){b.e.remove();blobs.splice(i,1);continue;}
+      const p=ptAt(b.f),k=ramp(b.f,.05,.85);
+      const rx=lerp(13,10,k),ry=lerp(11,8,k);
+      b.e.setAttribute('cx',(p.x+p.nx*b.off).toFixed(1));b.e.setAttribute('cy',(p.y+p.ny*b.off).toFixed(1));
+      b.e.setAttribute('rx',(rx+Math.sin(t*4+b.ph)*(1-k)*2).toFixed(1));b.e.setAttribute('ry',ry.toFixed(1));
+      b.e.setAttribute('fill',hexMix('#b9a17a','#5a3a1e',k));
+      b.e.setAttribute('stroke',hexMix('#7fd8ff','#3a2312',k));b.e.setAttribute('stroke-width',2);
+      b.e.setAttribute('opacity',(1-ramp(b.f,.96,1)).toFixed(2));}
+    // water + sodium pulled out through the wall
+    tW-=dt;if(tW<=0){tW=.12;const cand=blobs.filter(b=>b.f>.03&&b.f<.8);if(cand.length){const b=pick(cand),p=ptAt(b.f),s=Math.random()<.5?1:-1;
+      const na=Math.random()<.18;
+      flow.spawn(na?{shape:'label',text:'Na⁺',fill:'#ffffff',size:10,speed:45,route:[[p.x,p.y],[p.x+p.nx*s*46,p.y+p.ny*s*46]]}
+        :{shape:'dot',r:3.5,fill:'var(--water)',speed:45,route:[[p.x,p.y],[p.x+p.nx*s*46,p.y+p.ny*s*46]]});}}
+    // bacteria wiggle and occasionally release products
+    bact.forEach(b=>{const p=ptAt(b.f+.004*Math.sin(t*.8+b.ph));b.g.setAttribute('transform',`translate(${(p.x+p.nx*(b.off+Math.sin(t*3+b.ph)*2)).toFixed(1)},${(p.y+p.ny*(b.off+Math.cos(t*2.6+b.ph)*2)).toFixed(1)}) rotate(${b.rot+Math.sin(t*2+b.ph)*25})`);});
+    tB-=dt;if(tB<=0){tB=.4;const b=pick(bact),p=ptAt(b.f);const r=Math.random();
+      flow.spawn(r<.5?{shape:'dot',r:3,fill:'none',speed:20,route:[[p.x,p.y],[p.x+rand(-10,10),p.y-16]],fn:0}
+        :r<.75?{shape:'diamond',r:4,fill:'#7fe7ff',speed:30,route:[[p.x,p.y],[p.x+p.nx*40,p.y+p.ny*40]]}
+        :{shape:'label',text:'SCFA',fill:'#5cf2a0',size:9,speed:25,route:[[p.x,p.y],[p.x+p.nx*36,p.y+p.ny*36]]});
+      const last=flow.parts[flow.parts.length-1];if(r<.5)last.inner.firstChild.setAttribute('stroke','#cfe0ff');}
+    flow.update(dt);
+    const c=t%18;wbar.setAttribute('width',(230*lerp(.9,.35,(Math.sin(t*.35)+1)/2)).toFixed(1));
+    sc.setCap(c<6?'Watery residue enters at the <b>caecum</b>':c<12?'<b style="color:var(--water)">Water</b> and electrolytes are absorbed; <b style="color:#5cf2a0">bacteria</b> ferment fibre':'Contents become progressively firmer: <b>stool</b> forms');
+  }
+  return {update,warm:16};
+}
+
+/* ============ STAGE 10: RECTUM & ANUS ============ */
+function sceneRectum(svg,sc){
+  svg.setAttribute('viewBox','0 0 720 430');
+  svg.innerHTML=`
+  <path d="M360 -10 L360 44" stroke="#8a5a3c" stroke-width="54"/>
+  <text x="398" y="22" class="lbl-s">from sigmoid colon</text>
+  <path class="wall" fill="#2b160f" stroke="#c08a6a" stroke-width="12" stroke-linejoin="round"/>
+  <g class="stool"></g>
+  <rect x="344" y="286" width="32" height="80" fill="#2b160f"/>
+  <rect class="iL" y="296" width="20" height="18" rx="6" fill="#ff9a7a"/><rect class="iR" y="296" width="20" height="18" rx="6" fill="#ff9a7a"/>
+  <rect class="eL" y="330" width="26" height="22" rx="7" fill="#d9445c"/><rect class="eR" y="330" width="26" height="22" rx="7" fill="#d9445c"/>
+  <g class="recep"></g>
+  <path class="nerve" d="M420 150 C480 140 520 100 560 70" stroke="#ffe066" stroke-width="2" stroke-dasharray="4 4" fill="none" opacity=".5"/>
+  <g transform="translate(600 56)"><ellipse rx="44" ry="32" fill="#ff9bd2" opacity=".7"/><text y="5" text-anchor="middle" fill="#3a0a2a" font-size="12" font-weight="800">BRAIN</text></g>
+  <text class="urge" x="600" y="118" text-anchor="middle" fill="#ffe066" font-size="14" font-weight="700" opacity="0">"Time to go"</text>
+  <text x="300" y="300" class="lbl" fill="#ffbfa8" text-anchor="end">Internal sphincter</text><text x="300" y="316" class="lbl-s" text-anchor="end">automatic (involuntary)</text>
+  <text x="300" y="342" class="lbl" fill="#ff8d9f" text-anchor="end">External sphincter</text><text x="300" y="358" class="lbl-s" text-anchor="end">you control it (voluntary)</text>
+  <path d="M306 304 L326 304 M306 346 L316 346" stroke="#ffffff55" stroke-dasharray="3 3"/>
+  <text x="470" y="250" class="lbl">Rectum</text><text x="470" y="266" class="lbl-s">temporary storage</text>
+  <text x="400" y="390" class="lbl">Anus</text>
+  <text x="560" y="300" class="lbl" fill="#ffe066">stretch receptors</text><text x="560" y="316" class="lbl-s">sense filling</text>
+  <g class="fl"></g>`;
+  const wall=$('.wall',svg),stoolG=$('.stool',svg),flow=new Flow($('.fl',svg)),urge=$('.urge',svg),nerve=$('.nerve',svg);
+  const iL=$('.iL',svg),iR=$('.iR',svg),eL=$('.eL',svg),eR=$('.eR',svg);
+  const rec=[];for(let i=0;i<6;i++){rec.push(el('circle',{r:5,fill:'#ffe066',opacity:.25},$('.recep',svg)));}
+  const pieces=[];for(let i=0;i<6;i++)pieces.push(el('rect',{width:44,height:28,rx:13,fill:'#6b4423',stroke:'#3a2312','stroke-width':2},stoolG));
+  let sigT=0;const P=16;
+  function update(dt,t){
+    const c=t%P;
+    const n=clamp(Math.floor(c/0.95),0,6), fill=c<6?n/6:c<14?1-ramp(c,10.8,13.5):0;
+    const w=40+28*fill;
+    wall.setAttribute('d',`M${360-w} 44 L${360-w} 236 Q${360-w} 282 344 290 L376 290 Q${360+w} 282 ${360+w} 236 L${360+w} 44`);
+    // receptors on the wall
+    rec.forEach((r,i)=>{const y=80+i*30,side=i%2?1:-1;r.setAttribute('cx',360+side*(w+7));r.setAttribute('cy',y);
+      r.setAttribute('opacity',(fill>.65&&c<11?.6+.4*Math.sin(t*10+i):.25).toFixed(2));});
+    const firing=c>5.6&&c<10.5;
+    if(firing){sigT-=dt;if(sigT<=0){sigT=.25;flow.spawn({shape:'dot',r:4,fill:'#ffe066',speed:120,route:[[360+w+8,150],[420,150],[480,140],[520,100],[560,70]]});}}
+    nerve.setAttribute('opacity',firing?1:.35);
+    urge.setAttribute('opacity',ramp(c,6.4,7)*(1-ramp(c,13,13.5)));
+    const iOpen=ramp(c,7.2,8)*(1-ramp(c,13.6,14.4)), eOpen=ramp(c,10.4,11)*(1-ramp(c,13.6,14.4));
+    iL.setAttribute('x',344-20-8*iOpen+6);iR.setAttribute('x',376-6+8*iOpen);
+    eL.setAttribute('x',344-26-10*eOpen+6);eR.setAttribute('x',376-6+10*eOpen);
+    // stool pieces drop in and stack, then leave when both sphincters open
+    pieces.forEach((p,i)=>{
+      const arrive=i*.95, k=ease(ramp(c,arrive,arrive+.8));
+      const stackY=244-i*30, exitK=ease(ramp(c,10.8+i*.42,11.6+i*.42));
+      let y=lerp(-30,stackY,k); y=lerp(y,470,exitK);
+      const x=360-22+(i%2?6:-6)*(1-exitK);
+      p.setAttribute('x',x);p.setAttribute('y',y.toFixed(1));
+      p.setAttribute('width',lerp(44,30,exitK*.8));
+      p.setAttribute('opacity',c>arrive&&c<15?1:0);
+    });
+    flow.update(dt);
+    sc.setCap(c<5.6?'Stool arrives and is <b>stored</b>; the rectal wall stretches':c<7.2?'<b>Stretch receptors</b> signal the brain: the defecation reflex':c<10.4?'Internal sphincter relaxes automatically; the <b>external sphincter holds</b> until it is convenient':c<14?'You decide: external sphincter relaxes and stool leaves through the <b>anus</b>':'Sphincters close. The digestive journey is complete.');
+  }
+  return {update,warm:8};
+}
+
+/* ============ KIDNEYS: BLOOD FILTRATION PLANT ============ */
+function sceneKidney(svg,sc){
+  svg.setAttribute('viewBox','0 0 840 460');
+  const TUB='M160 206 L290 206 L300 340 Q315 362 330 340 L340 206 L560 206 L560 430';
+  svg.innerHTML=`
+  <rect x="0" y="0" width="600" height="460" fill="rgba(255,255,255,.015)"/>
+  <text x="16" y="26" class="lbl-b">One nephron (×1 million per kidney)</text>
+  <path d="M0 84 L60 84 C90 84 100 120 108 160" stroke="var(--blood)" stroke-width="14" fill="none" stroke-linecap="round" opacity=".55"/>
+  <text x="10" y="72" class="lbl" fill="#ff9aa5">Renal artery</text>
+  <path d="M134 168 C150 140 170 118 200 118 L600 118" stroke="#d4506a" stroke-width="10" fill="none" opacity=".5"/>
+  <path d="M600 118 L600 118" />
+  <text x="380" y="104" class="lbl" fill="#ff9aa5">Capillaries: reabsorbed substances return to blood →</text>
+  <text x="590" y="146" class="lbl-s" text-anchor="end">→ renal vein (cleaned blood)</text>
+  <circle cx="118" cy="190" r="46" fill="rgba(255,224,102,.08)" stroke="#ffe066" stroke-width="5"/>
+  <g transform="translate(118 190)">${Array.from({length:6},(_,i)=>`<circle cx="${Math.cos(i)*12}" cy="${Math.sin(i*1.7)*12}" r="11" fill="none" stroke="#ff4d5e" stroke-width="3.5"/>`).join('')}</g>
+  <text x="70" y="256" class="lbl" fill="#ffe066">Glomerulus</text><text x="70" y="272" class="lbl-s">the filter</text>
+  <path d="${TUB}" stroke="#ffe066" stroke-width="24" fill="none" stroke-linejoin="round" opacity=".25"/>
+  <path d="${TUB}" stroke="#ffe066" stroke-width="2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round"/>
+  <text x="180" y="236" class="lbl-s">tubule</text><text x="250" y="380" class="lbl-s">loop of Henle</text><text x="548" y="300" class="lbl-s" text-anchor="end">collecting duct</text>
+  ${[[230,'glucose'],[262,'water'],[296,'water'],[346,'salts'],[470,'water']].map(([x,l])=>`<path d="M${x} 196 L${x} 130" stroke="#ffffff44" stroke-dasharray="3 4" marker-end="url(#upA)"/>`).join('')}
+  <text x="200" y="170" class="lbl-s" fill="#d6ffe1" font-size="10">reabsorbed ↑</text>
+  <text x="560" y="452" class="lbl" fill="#ffe066" text-anchor="middle">urine ↓</text>
+  <defs><marker id="upA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffffff88"/></marker></defs>
+  <g transform="translate(608 0)">
+    <rect x="0" y="0" width="232" height="460" rx="18" fill="rgba(5,11,31,.5)" stroke="#ffffff14"/>
+    <text x="116" y="24" text-anchor="middle" class="lbl-b" font-size="13">Zoom out: urinary system</text>
+    <g transform="translate(116 52)"><path d="M-28 -6 C-12 -18 14 -18 28 -4 C34 8 10 14 -6 12 C-24 10 -34 4 -28 -6Z" fill="#a6483b"/><text y="30" text-anchor="middle" class="lbl-s">liver makes urea</text></g>
+    <path d="M110 92 L110 300 M122 92 L122 300" stroke-width="6" stroke="var(--blood)" opacity=".7"/>
+    <path d="M122 92 L122 300" stroke-width="6" stroke="var(--vein)" opacity=".8"/>
+    <path d="M110 150 L64 150 M122 154 L168 154" stroke="var(--blood)" stroke-width="4" opacity=".8"/>
+    <path d="M44 120 C24 120 18 150 22 172 C26 196 52 198 62 182 C54 170 54 156 62 144 C60 130 54 120 44 120Z" fill="#ffe066" opacity=".8"/>
+    <path d="M188 120 C208 120 214 150 210 172 C206 196 180 198 170 182 C178 170 178 156 170 144 C172 130 178 120 188 120Z" fill="#ffe066" opacity=".8"/>
+    <path class="ureter" d="M52 186 C60 240 90 300 104 344 M180 186 C172 240 142 300 128 344" stroke="#ffe066" stroke-width="5" fill="none" opacity=".55"/>
+    <defs><clipPath id="bladClip"><ellipse cx="116" cy="372" rx="44" ry="34"/></clipPath></defs>
+    <ellipse cx="116" cy="372" rx="44" ry="34" fill="#2a2410" stroke="#ffd23f" stroke-width="3"/>
+    <g clip-path="url(#bladClip)"><rect class="blevel" x="70" width="92" height="80" fill="#ffe066" opacity=".8"/></g>
+    <path d="M116 406 L116 460" stroke="#ffd23f" stroke-width="6"/>
+    <text x="8" y="214" class="lbl-s">kidney</text><text x="8" y="272" class="lbl-s">ureter</text><text x="166" y="378" class="lbl-s">bladder</text><text x="126" y="446" class="lbl-s">urethra</text>
+    <text x="8" y="300" class="lbl-s" fill="#ff9aa5">aorta (red)</text><text x="8" y="314" class="lbl-s" fill="#9bb6ff">vena cava (blue)</text>
+  </g>
+  <g class="fl"></g>`;
+  const flow=new Flow($('.fl',svg)),blevel=$('.blevel',svg);
+  let tS=0,tU=0,bl=.2,voiding=0;
+  const ART=[[0,84],[60,84],[100,130],[118,190,.15]];
+  const BLOODOUT=[[150,150],[200,118],[620,118]];
+  const reab=x=>[[x,206],[x,120,0],[620,118]];
+  function spawn(){
+    const r=Math.random();
+    if(r<.22){ // too big to filter: blood cells + proteins stay in blood
+      const prot=Math.random()<.4;
+      flow.spawn({shape:prot?'diamond':'rbc',r:prot?7:8,fill:prot?'#9b7bff':undefined,speed:90,route:[...ART,...BLOODOUT]});
+      return;}
+    const kind=pick(['water','water','water','glucose','salt','salt','urea','urea']);
+    const filt=[...ART,[160,206]];
+    const sty={water:{shape:'dot',r:4,fill:'var(--water)'},glucose:{shape:'glucose',r:5.5},salt:{shape:'dot',r:3,fill:'#ffffff'},urea:{shape:'dot',r:4.5,fill:'#d58bff'}}[kind];
+    const toUrine=[[290,206],[300,340],[315,356],[330,340],[340,206],[560,206],[560,445]];
+    let route;
+    if(kind==='glucose') route=[...filt,...reab(230)];
+    else if(kind==='water'){const q=Math.random();route=q<.3?[...filt,...reab(262)]:q<.55?[...filt,[290,206],[296,270],[296,206],[296,120],[620,118]]:q<.8?[...filt,...toUrine.slice(0,5),[470,206],[470,120],[620,118]]:[...filt,...toUrine];}
+    else if(kind==='salt') route=Math.random()<.6?[...filt,...toUrine.slice(0,4),[338,240],[346,206],[346,120],[620,118]]:[...filt,...toUrine];
+    else route=Math.random()<.2?[...filt,...reab(262)]:[...filt,...toUrine];
+    flow.spawn({...sty,speed:85,route});
+  }
+  function update(dt,t){
+    tS-=dt;if(tS<=0){tS=.17;spawn();}
+    tU-=dt;if(tU<=0){tU=.5;[[660,186],[788,186]].forEach(([x,y],i)=>flow.spawn({shape:'dot',r:3.5,fill:'#ffe066',speed:60,route:i?[[x,y],[780,240],[750,300],[736,344]]:[[x,y],[668,240],[698,300],[712,344]]}));}
+    if(!voiding){bl+=dt*.06;if(bl>1){voiding=1;}}
+    else{bl-=dt*.35;if(Math.random()<.5)flow.spawn({shape:'dot',r:3,fill:'#ffe066',speed:120,route:[[724,406],[724,470]]});if(bl<.15)voiding=0;}
+    blevel.setAttribute('y',(406-68*clamp(bl)).toFixed(1));
+    flow.update(dt);
+    const c=t%12;
+    sc.setCap(c<4?'Blood is <b>filtered</b> in the glomerulus; cells and most proteins stay behind':c<8?'Useful substances (<b style="color:var(--carb)">glucose</b>, most water and salts) are <b>reabsorbed</b>':'Urea + excess water and salts form <b style="color:var(--urine)">urine</b> → ureters → bladder → urethra');
+  }
+  return {update,warm:9};
+}
+
+const SCENE_FACTORIES={mouth:sceneMouth,oesophagus:sceneOesophagus,stomach:sceneStomach,liver:sceneLiver,gallpanc:sceneGallPanc,small:sceneSmall,blood:sceneBlood,cells:sceneCells,large:sceneLarge,rectum:sceneRectum,kidney:sceneKidney};
+
+/* ------------------------------------------------------------------ */
+/* 5. UI                                                               */
+/* ------------------------------------------------------------------ */
+
+/* Small food icons (pure SVG, no image files) */
+function foodIcon(id){
+  const I={
+    rice:'<ellipse cx="32" cy="30" rx="20" ry="10" fill="#fffaf0"/><g fill="#e9e1c9">'+[...Array(9)].map((_,i)=>`<ellipse cx="${18+i*3.5}" cy="${26+(i%3)*2}" rx="2.2" ry="1.2" transform="rotate(${i*30} ${18+i*3.5} ${26+(i%3)*2})"/>`).join('')+'</g><path d="M10 32 H54 C52 46 42 52 32 52 C22 52 12 46 10 32Z" fill="#4d7cff"/><path d="M14 38 H50" stroke="#8fb0ff" stroke-width="2"/>',
+    chicken:'<path d="M14 40 C6 30 14 12 30 12 C44 12 50 26 42 36 C38 41 32 42 28 44 Z" fill="#d99a5f"/><path d="M18 30 C22 22 30 18 36 20" stroke="#f2c896" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 44 L42 52" stroke="#f5f0e6" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="50" r="4" fill="#f5f0e6"/><circle cx="46" cy="55" r="4" fill="#f5f0e6"/>',
+    egg:'<ellipse cx="32" cy="34" rx="22" ry="17" fill="#fff6df"/><circle cx="30" cy="33" r="9" fill="#ffc21a"/><circle cx="27" cy="30" r="3" fill="#ffe58a"/>',
+    apple:'<path d="M32 18 C24 12 10 16 10 32 C10 46 22 56 32 52 C42 56 54 46 54 32 C54 16 40 12 32 18Z" fill="#e94b3c"/><path d="M32 18 C32 12 34 8 36 6" stroke="#6b3b22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 12 C40 6 48 8 50 10 C46 16 38 16 34 12Z" fill="#6cc04a"/><ellipse cx="22" cy="28" rx="4" ry="7" fill="#ff8a7a" opacity=".6"/>',
+    bread:'<path d="M10 30 C10 16 54 16 54 30 C54 34 50 34 50 36 L50 50 C50 52 48 54 46 54 L18 54 C16 54 14 52 14 50 L14 36 C14 34 10 34 10 30Z" fill="#d9a35b"/><path d="M18 36 L18 50 M32 34 L32 50 M46 36 L46 50" stroke="#f0d6a2" stroke-width="2" opacity=".6"/><path d="M14 30 C14 22 50 22 50 30" stroke="#f0d6a2" stroke-width="3" fill="none"/>',
+    burger:'<path d="M10 28 C10 12 54 12 54 28 Z" fill="#d59a4f"/><circle cx="24" cy="20" r="1.4" fill="#fff6df"/><circle cx="34" cy="17" r="1.4" fill="#fff6df"/><circle cx="42" cy="22" r="1.4" fill="#fff6df"/><path d="M8 30 Q14 26 20 30 T32 30 T44 30 T56 30 L56 33 L8 33Z" fill="#6cc04a"/><rect x="8" y="33" width="48" height="4" fill="#e0453a"/><rect x="9" y="37" width="46" height="8" rx="4" fill="#6b3b22"/><rect x="8" y="45" width="48" height="3" fill="#ffd24a"/><path d="M10 48 H54 C54 54 50 56 46 56 H18 C14 56 10 54 10 48Z" fill="#c4863f"/>'
+  };
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${I[id]}</svg>`;
+}
+const ANALOGY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17Z"/><path d="M7 17h2M12 17h2M17 17h2"/></svg>';
+
+/* ---------- Build stage sections from STAGES data ---------- */
+function buildStages(){
+  const root=$('#stages');
+  let html='';
+  STAGES.forEach((s,i)=>{
+    if(s.id==='kidney') html+=`
+      <div class="branch-banner reveal">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(255,224,102,.12)" stroke="#ffe066"/><path d="M22 18 C10 18 8 34 12 42 C16 50 28 50 30 42 C26 36 26 28 30 24 C30 20 26 18 22 18Z" fill="#ffe066"/><path d="M42 18 C54 18 56 34 52 42 C48 50 36 50 34 42 C38 36 38 28 34 24 C34 20 38 18 42 18Z" fill="#ffe066"/></svg>
+        <div><h3>A separate plant, connected to the bloodstream</h3><p>The digestive journey has ended. But your cells also create <b>metabolic waste</b> as they work. CO₂ leaves through the lungs (Stage 8). Urea and excess salts and water are removed by a different factory: the kidneys.</p></div>
+      </div>`;
+    const toggles=s.id==='small'?`<div class="scene-toggles" role="group" aria-label="Show nutrient streams">
+        <button class="tog" data-t="carb" aria-pressed="true"><i style="background:var(--carb)"></i>Carbohydrates → glucose</button>
+        <button class="tog" data-t="protein" aria-pressed="true"><i style="background:var(--protein)"></i>Proteins → amino acids</button>
+        <button class="tog" data-t="fat" aria-pressed="true"><i style="background:var(--fat)"></i>Fats → chylomicrons</button>
+        <button class="tog" data-t="fibre" aria-pressed="true"><i style="background:var(--fibre)"></i>Fibre (undigested)</button></div>`:'';
+    const legend={
+      small:`<div class="legend"><span><i class="dot" style="background:var(--carb);border-radius:2px"></i>glucose (hexagon)</span><span><i class="dot" style="background:var(--protein)"></i>amino acids</span><span><i class="dot" style="background:#fff1d6;box-shadow:inset 0 0 0 3px var(--fat)"></i>chylomicron</span><span><i style="background:var(--blood)"></i>blood capillary</span><span><i class="dash"></i>lymph (lacteal)</span></div>`,
+      blood:`<div class="legend"><span><i style="background:var(--portal)"></i>Hepatic portal vein (gut → liver)</span><span><i style="background:var(--vein)"></i>Veins (→ heart)</span><span><i style="background:var(--blood)"></i>Arteries (heart → organs)</span><span><i class="dash"></i>Lymph (fats)</span><span><i class="dot" style="background:#7fe7ff;border-radius:2px;transform:rotate(45deg) scale(.8)"></i>vitamins &amp; minerals</span></div>`,
+      gallpanc:`<div class="legend"><span><i class="dot" style="background:#6fbf2a"></i>bile</span><span><i class="dot" style="background:#5ec8ff"></i>amylase</span><span><i class="dot" style="background:#ffa040"></i>lipase</span><span><i class="dot" style="background:#c9a0ff"></i>proteases</span><span><i class="dot" style="background:#ff6b5e"></i>acidic chyme</span><span><i class="dot" style="background:#e9d6a2"></i>neutralised chyme</span><span><i class="dot" style="background:#5ec8ff;border-radius:2px;transform:rotate(45deg) scale(.8)"></i>insulin</span><span><i class="dot" style="background:#ff8fd0;border-radius:2px;transform:rotate(45deg) scale(.8)"></i>glucagon</span></div>`,
+      kidney:`<div class="legend"><span><i class="dot" style="background:var(--water)"></i>water</span><span><i class="dot" style="background:var(--carb);border-radius:2px"></i>glucose</span><span><i class="dot" style="background:#fff"></i>salts</span><span><i class="dot" style="background:#d58bff"></i>urea</span><span><i class="dot" style="background:#ff4d5e"></i>blood cells</span><span><i class="dot" style="background:#9b7bff;border-radius:2px;transform:rotate(45deg) scale(.8)"></i>proteins</span></div>`,
+      liver:`<div class="legend"><span><i class="dot" style="background:var(--carb);border-radius:2px"></i>glucose</span><span><i class="dot" style="background:var(--protein)"></i>amino acids</span><span><i class="dot" style="background:#7fe7ff;border-radius:2px;transform:rotate(45deg) scale(.8)"></i>vitamins</span><span><i class="dot" style="background:#fff"></i>drug → processed</span><span><i class="dot" style="background:#d58bff"></i>urea</span><span><i class="dot" style="background:var(--bile)"></i>bile</span></div>`
+    }[s.id]||'';
+    const extra=s.id==='cells'?`<div class="equation"><span style="color:var(--carb)">Glucose</span><em>+</em><span style="color:#8fd8ff">Oxygen</span><em>→</em><span style="color:var(--co2)">CO₂</span><em>+</em><span style="color:var(--water)">Water</span><em>+</em><span style="color:var(--atp)">ATP</span><em>+</em><span style="color:#ff9a4d">Heat</span></div>
+      <div class="warnline"><b>Not the same as digestion:</b>&nbsp;digestion and absorption deliver glucose to the blood. ATP is made later, inside cells, by cellular respiration.</div>`
+      :s.id==='kidney'?`<div class="warnline"><b>Important:</b>&nbsp;kidneys never touch food or stool. They filter blood and remove metabolic waste. Digestive waste and metabolic waste are different things.</div>`
+      :s.id==='liver'?`<div class="warnline"><b>Accuracy check:</b>&nbsp;the food mixture itself never travels into the liver. Absorbed nutrients reach it through the bloodstream, after Stage 6.</div>`:'';
+    html+=`
+    <section class="stage" id="s-${s.id}" data-stage="${s.id}" style="--accent:${s.accent}" aria-labelledby="h-${s.id}">
+      <div class="stage-head reveal">
+        <div class="stage-num"><small>${s.id==='kidney'?'PLANT':'STAGE'}</small>${s.num}</div>
+        <h2 id="h-${s.id}">${s.name}</h2>
+        <div class="dept">${s.dept}</div>
+      </div>
+      <div class="analogy reveal">${ANALOGY_ICON}<span><b>Factory analogy:</b> ${s.analogy}</span></div>
+      ${toggles}
+      <div class="scene-wrap reveal">
+        <svg class="scene" data-scene="${s.id}" role="img" aria-label="Animated illustration: ${s.name}"></svg>
+        <div class="scene-caption"><span class="cap" aria-live="off"></span><button class="replay" data-replay="${s.id}" title="Restart this animation">↻ Replay</button></div>
+      </div>
+      ${legend}
+      <div class="io reveal">
+        <div class="box in"><div class="t">Enters</div><ul>${s.in.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+        <div class="box out"><div class="t">Leaves</div><ul>${s.out.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      </div>
+      <div class="content-grid">
+        <div class="explain reveal">${s.explain}<div class="key">${s.key}</div>${extra}</div>
+        <div class="facts reveal">${s.facts.map(f=>`<div class="fact">${f}</div>`).join('')}</div>
+      </div>
+      <div class="meal-note reveal"><div class="mi" data-meal-icon></div><div><div class="mt">Your meal here: <span data-meal-name></span></div><p data-note="${s.id}"></p></div></div>
+    </section>`;
+  });
+  root.innerHTML=html;
+  // register scenes
+  $$('.scene',root).forEach(svg=>{
+    const id=svg.dataset.scene,section=svg.closest('.stage'),capEl=$('.cap',section);
+    const sc=registerScene(section,svg,(s,scn)=>{scn.setCap=h=>{if(capEl._h!==h){capEl._h=h;capEl.innerHTML=h;}};return SCENE_FACTORIES[id](s,scn);});
+    sc.id=id;
+    warmScene(sc,sc.api.warm||6);
+  });
+  // replay buttons
+  $$('[data-replay]').forEach(b=>b.addEventListener('click',()=>{const sc=SCENES.find(s=>s.id===b.dataset.replay);if(sc){sc.t=0;}}));
+  // nutrient stream toggles (small intestine)
+  $$('.tog').forEach(b=>b.addEventListener('click',()=>{
+    const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+    $('[data-scene="small"]').classList.toggle('hide-'+b.dataset.t,!on);
+  }));
+}
+
+/* ---------- Body map controller (side panel + mobile mini map) ---------- */
+const BODY={
+  svgs:[],f:0,target:0,F:{},
+  init(){
+    $('#asideDiagram').innerHTML=bodySVG({cls:'main',viewBox:'26 18 248 562'});
+    $('#miniDiagram').innerHTML=bodySVG({labels:false,cls:'mini'});
+    this.svgs=$$('#asideDiagram svg,#miniDiagram svg');
+    // compute where each anchor sits along the tract path
+    const p=$('.tract-path',this.svgs[0]);const L=p.getTotalLength();
+    const samples=[];for(let i=0;i<=600;i++){const q=p.getPointAtLength(L*i/600);samples.push([q.x,q.y]);}
+    for(const k in TOKEN_ANCHORS){const [x,y]=TOKEN_ANCHORS[k];let best=0,bd=1e9;
+      samples.forEach((s,i)=>{const d=(s[0]-x)**2+(s[1]-y)**2;if(d<bd){bd=d;best=i;}});this.F[k]=best/600;}
+    this.paths=this.svgs.map(s=>$('.tract-path',s));this.tokens=this.svgs.map(s=>$('.token',s));
+  },
+  set(organs,flows,token){
+    this.svgs.forEach(svg=>{
+      $$('.organ',svg).forEach(o=>o.classList.toggle('active',organs.includes(o.dataset.organ)));
+      $$('.vessel',svg).forEach(v=>v.classList.toggle('on',flows.includes(v.dataset.flow)));
+      svg.classList.toggle('dim-none',!organs.length);
+    });
+    if(token!=null){this.target=this.F[token]??0;this.visible=true;}else{this.visible=false;}
+    if(STATE.paused||STATE.reduced) this.f=this.target, this.place();
+  },
+  place(){
+    this.paths.forEach((p,i)=>{const pt=pathPoint(p,this.f);this.tokens[i].setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      this.tokens[i].setAttribute('opacity',this.visible?1:0);});
+  },
+  update(dt){
+    const d=this.target-this.f;if(Math.abs(d)>.0005){this.f+=Math.sign(d)*Math.min(Math.abs(d),dt*.09);}
+    this.place();
+  }
+};
+
+/* ---------- Hero animation: a burger travels through the tract ---------- */
+const HERO={
+  init(){
+    const host=$('#heroVisual');host.innerHTML=bodySVG({cls:'hero-body',labels:false});
+    const svg=$('svg',host);this.svg=svg;this.path=$('.tract-path',svg);this.token=$('.token',svg);
+    // a small burger that is "eaten"
+    this.burger=el('g',{},svg);this.burger.innerHTML='<path d="M-12 -2 C-12 -14 12 -14 12 -2Z" fill="#d59a4f"/><rect x="-13" y="-2" width="26" height="3" fill="#6cc04a"/><rect x="-12" y="1" width="24" height="5" rx="2.5" fill="#6b3b22"/><path d="M-12 6 H12 C12 10 9 11 6 11 H-6 C-9 11 -12 10 -12 6Z" fill="#c4863f"/>';
+    // floating tags
+    this.tags=[['mouth',[200,86],'Mouth'],['stomach',[236,262],'Stomach'],['small',[214,372],'Small intestine'],['large',[52,340],'Large intestine'],['liver',[40,250],'Liver (via blood)']].map(([o,p,t])=>{
+      const g=el('g',{class:'htag',opacity:.3},svg);const w=t.length*5.6+14;
+      el('rect',{x:p[0]-(o==='large'||o==='liver'?w:0),y:p[1]-10,width:w,height:18,rx:9,fill:'rgba(10,20,50,.9)',stroke:'#4de1ff'},g);
+      el('text',{x:p[0]-(o==='large'||o==='liver'?w:0)+7,y:p[1]+3,'font-size':9.5,fill:'#e9f0ff',text:t},g);return {o,g};});
+    this.t=STATE.reduced?6:0;this.F={};
+    const L=this.path.getTotalLength();
+    // fraction ranges for organ highlighting
+    this.ranges=[['mouth',0,.03],['oesophagus',.03,.17],['stomach',.17,.3],['small',.33,.68],['large',.69,.95],['rectum',.95,1]];
+    this.update(0);
+  },
+  update(dt){
+    this.t+=dt;const P=18,c=this.t%P;
+    const eat=ramp(c,0,1.6);
+    this.burger.setAttribute('transform',`translate(${lerp(262,150,ease(eat))} ${lerp(40,84,ease(eat))}) scale(${lerp(1.6,.3,eat)})`);
+    this.burger.setAttribute('opacity',c<1.6?1:0);
+    const f=ease(ramp(c,1.6,P-1.2));
+    const pt=pathPoint(this.path,f);
+    this.token.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+    this.token.setAttribute('opacity',c>1.5&&c<P-.6?1:0);
+    let cur='mouth';this.ranges.forEach(([o,a,b])=>{if(f>=a&&f<b)cur=o;});
+    // nutrients branch to the liver via the portal vein while food is in the small intestine
+    const inSI=f>.33&&f<.68;
+    $$('.organ',this.svg).forEach(o=>o.classList.toggle('active',o.dataset.organ===cur||(inSI&&o.dataset.organ==='liver')));
+    $$('.vessel',this.svg).forEach(v=>v.classList.toggle('on',inSI&&(v.dataset.flow==='portal'||v.dataset.flow==='lymph')));
+    this.tags.forEach(tg=>tg.g.setAttribute('opacity',tg.o===cur||(inSI&&tg.o==='liver')?1:.28));
+  }
+};
+
+/* ---------- Final summary: all pathways at once ---------- */
+const SUMMARY={
+  hl:0,t:0,manual:false,visible:false,
+  init(){
+    $('#summaryDiagram').innerHTML=bodySVG({cls:'summary-mode'});
+    this.svg=$('#summaryDiagram svg');this.path=$('.tract-path',this.svg);this.token=$('.token',this.svg);
+    $$('.vessel',this.svg).forEach(v=>v.classList.add('on'));
+    $('#steps').innerHTML=SUMMARY_STEPS.map((s,i)=>`<li data-i="${i}" style="--sc:${s.c}" tabindex="0"><span>${s.t}<small>${s.s}</small></span></li>`).join('');
+    $$('#steps li').forEach(li=>{
+      const go=()=>{this.manual=true;this.show(+li.dataset.i);};
+      li.addEventListener('mouseenter',go);li.addEventListener('focus',go);li.addEventListener('click',go);
+      li.addEventListener('mouseleave',()=>{this.manual=false;});
+    });
+    this.show(0);
+  },
+  show(i){
+    this.hl=i;const s=SUMMARY_STEPS[i];
+    $$('#steps li').forEach((li,k)=>li.classList.toggle('hl',k===i));
+    $$('.organ',this.svg).forEach(o=>o.classList.toggle('active',s.organs.includes(o.dataset.organ)));
+    $$('.num-marker',this.svg).forEach((m,k)=>m.classList.toggle('hl',k===i));
+    $$('.vessel',this.svg).forEach(v=>v.style.opacity=s.flows.length?(s.flows.includes(v.dataset.flow)?1:.25):.6);
+  },
+  update(dt){
+    if(!this.visible) return;
+    this.t+=dt;
+    const pt=pathPoint(this.path,(this.t/16)%1);this.token.setAttribute('transform',`translate(${pt.x} ${pt.y})`);this.token.setAttribute('opacity',1);
+    if(!this.manual){this.acc=(this.acc||0)+dt;if(this.acc>2.8){this.acc=0;this.show((this.hl+1)%SUMMARY_STEPS.length);}}
+  }
+};
+
+/* ---------- Food selector ---------- */
+function buildFood(){
+  const grid=$('#foodGrid');
+  grid.innerHTML=Object.entries(FOODS).map(([id,f])=>`<button class="food-card" role="radio" aria-checked="false" data-food="${id}">${foodIcon(id)}<b>${f.name}</b><small>${f.sub}</small></button>`).join('');
+  $$('.food-card',grid).forEach(b=>b.addEventListener('click',()=>setFood(b.dataset.food)));
+  $('#dashFood').innerHTML=Object.entries(FOODS).map(([id,f])=>`<option value="${id}">${f.name}</option>`).join('');
+  $('#dashFood').addEventListener('change',e=>setFood(e.target.value));
+}
+function setFood(id){
+  STATE.food=id;const f=FOODS[id];
+  $$('.food-card').forEach(b=>{const on=b.dataset.food===id;b.classList.toggle('sel',on);b.setAttribute('aria-checked',on);});
+  $('#dashFood').value=id;
+  const where=[
+    ['var(--carb)','Carbohydrates',f.carb?'Mouth (amylase) → small intestine → glucose into blood':'Almost none in this food'],
+    ['var(--protein)','Protein',f.protein>5?'Stomach (pepsin) → small intestine → amino acids into blood':'Very little in this food'],
+    ['var(--fat)','Fat',f.fat>5?'Bile + lipase in small intestine → chylomicrons into lymph':'Very little in this food'],
+    ['var(--fibre)','Fibre',['apple','bread','burger'].includes(id)?'Not digested by us → fermented by bacteria in the large intestine':'Little or none']];
+  $('#foodDetail').innerHTML=`
+    <div><div style="display:flex;align-items:center;gap:14px">${foodIcon(id).replace('<svg','<svg style="width:64px;height:64px"')}<div><h3>${f.name}</h3><div style="color:var(--muted);font-size:14px">${f.sub}</div></div></div>
+      <p style="margin-top:12px">${f.summary}</p>
+      <div class="tags">${f.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>
+    <div><div class="eyebrow" style="font-size:11px">Approx. share of energy · illustrative</div>
+      <div class="bars">
+        ${[['Carbohydrate',f.carb,'var(--carb)'],['Protein',f.protein,'var(--protein)'],['Fat',f.fat,'var(--fat)']].map(([n,v,c])=>`<div class="bar-row"><span>${n}</span><div class="bar"><i style="background:${c}" data-w="${v}"></i></div><b>${v}%</b></div>`).join('')}
+      </div>
+      <ul class="path-list">${where.map(([c,n,t])=>`<li><i style="background:${c}"></i><span><b>${n}:</b> ${t}</span></li>`).join('')}</ul></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#foodDetail .bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
+  $$('[data-note]').forEach(p=>p.textContent=f.notes[p.dataset.note]||'');
+  $$('[data-meal-name]').forEach(s=>s.textContent=f.name);
+  $$('[data-meal-icon]').forEach(s=>s.innerHTML=foodIcon(id));
+  updateDashboard();
+}
+
+/* ---------- Navigation chips + active stage tracking ---------- */
+const NAVS=['Mouth','Oesophagus','Stomach','Liver/Pancreas','Small Intestine','Blood','Cells','Large Intestine','Waste'];
+function buildNav(){
+  $('#chips').innerHTML=NAVS.map((n,i)=>`${i?'<span class="chip-sep">→</span>':''}<button class="chip" data-nav="${n}"><span class="n">${i+1}</span>${n}</button>`).join('');
+  $$('.chip').forEach(c=>c.addEventListener('click',()=>{const s=STAGES.find(s=>s.nav===c.dataset.nav);goTo('s-'+s.id);}));
+}
+function goTo(id){const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:STATE.reduced?'auto':'smooth',block:'start'});closeMap();}
+
+let activeId=null,progress=0;
+function trackScroll(){
+  const vh=innerHeight;
+  $('#topnav').classList.toggle('show',scrollY>vh*.55);
+  const secs=$$('[data-stage]');
+  let cur=null;secs.forEach(s=>{if(s.getBoundingClientRect().top<vh*.45)cur=s;});
+  // journey progress: stage index + fraction through it
+  const idx=cur?STAGES.findIndex(s=>s.id===cur.dataset.stage):-1;
+  if(cur&&cur.dataset.stage==='summary') progress=1;
+  else if(idx>=0){const r=cur.getBoundingClientRect();const frac=clamp((vh*.45-r.top)/r.height);progress=(idx+frac)/STAGES.length;}
+  else progress=0;
+  $('#journeyFill').style.width=(progress*100).toFixed(1)+'%';
+  const id=cur?cur.dataset.stage:null;
+  if(id!==activeId){activeId=id;onStage(id);}
+  updateProgressOnly();
+  SUMMARY.visible=cur&&cur.dataset.stage==='summary';
+}
+function onStage(id){
+  STATE.stage=id;const s=STAGES.find(x=>x.id===id);
+  if(s){BODY.set(s.organs,s.flows,s.token);}
+  else if(id==='summary'){BODY.set(['mouth','stomach','small','large','liver','heart','kidneys','lungs'],['portal','lymph','arteries','ivc','co2','urine','renal','bile'],'anus');}
+  else if(id==='food'){BODY.set(['mouth'],[],'mouth');}
+  else BODY.set([],[],null);
+  const nav=s?s.nav:null;const ni=NAVS.indexOf(nav);
+  $$('.chip').forEach((c,i)=>{c.classList.toggle('active',c.dataset.nav===nav);c.classList.toggle('done',ni>=0&&i<ni||id==='summary');});
+  const act=$('.chip.active');if(act){const cont=$('#chips');cont.scrollTo({left:act.offsetLeft-cont.clientWidth/2+act.clientWidth/2,behavior:'smooth'});}
+  $('#nowLabel').textContent=s?s.now:id==='summary'?'Summary: all pathways running together.':id==='food'?'Choose a meal. It will enter at the mouth.':'Scroll to start the tour.';
+  $('#msStage').textContent=s?`${s.num==='+'?'Plant':'Stage '+s.num} · ${s.name}`:id==='summary'?'Final report':'Choose your meal';
+  $('#msAct').textContent=s?s.now:'Scroll to follow the food.';
+  updateDashboard();
+}
+function updateProgressOnly(){
+  const pc=Math.round(progress*100)+'%';$('#dProg').textContent=pc;$('#dProgBar').style.width=pc;$('#msProg').style.width=pc;
+}
+function updateDashboard(){
+  const s=STAGES.find(x=>x.id===STATE.stage),f=FOODS[STATE.food];
+  $('#dOrgan').textContent=s?s.name:STATE.stage==='summary'?'All departments':'Reception';
+  $('#dProc').textContent=s?s.process:STATE.stage==='summary'?'Complete':'Meal selection';
+  const focus={mouth:f.carb>=30&&STATE.food!=='apple'?'Starch → shorter sugars (amylase)':'Mechanical breakdown',oesophagus:'Transport only (no digestion)',stomach:f.protein>15?'Protein → peptides (pepsin)':'Mixing into chyme',
+    liver:'Absorbed glucose & amino acids',gallpanc:f.fat>15?'Fat emulsification (bile)':'Enzymes + bicarbonate',small:f.focus,blood:'Delivering '+[f.carb>20&&'glucose',f.protein>15&&'amino acids',f.fat>15&&'fats'].filter(Boolean).join(', '),
+    cells:'Glucose + O₂ → ATP',large:STATE.food==='apple'?'Fibre fermentation + water':'Water recovery',rectum:'Stool storage',kidney:f.protein>15?'Urea from protein → urine':'Urea, salts, water balance'}[STATE.stage];
+  $('#dNutr').textContent=focus||f.focus;
+  $('#dPh').textContent=s?s.ph:'-';$('#dTime').textContent=s?s.time:'-';
+}
+
+/* ---------- Organ info panel + tooltips ---------- */
+function openOrgan(key){
+  const o=ORGANS[key];if(!o)return;
+  const stg=STAGES.find(s=>s.id===o.stage);
+  $('#opDept').textContent=stg?(stg.num==='+'?'Filtration plant':'Stage '+stg.num)+' · '+stg.dept:'';
+  $('#opName i').style.background=o.color;$('#opName span').textContent=o.name;
+  $('#opRole').textContent=o.role;$('#opFn').textContent=o.fn;$('#opIn').textContent=o.in;$('#opOut').textContent=o.out;
+  $('#opFact').innerHTML='<b>Did you know?</b> '+o.fact;
+  $('#opGo').onclick=()=>{closeOrgan();goTo('s-'+o.stage);};
+  $('#organPanel').classList.add('show');
+}
+function closeOrgan(){$('#organPanel').classList.remove('show');}
+function initTooltips(){
+  const tip=$('#tooltip');
+  const show=(html,x,y)=>{tip.innerHTML=html;tip.classList.add('show');const r=tip.getBoundingClientRect();
+    tip.style.left=clamp(x+14,8,innerWidth-r.width-8)+'px';tip.style.top=clamp(y+14,8,innerHeight-r.height-8)+'px';};
+  document.addEventListener('mousemove',e=>{
+    const t=e.target.closest&&e.target.closest('[data-tip]');const o=e.target.closest&&e.target.closest('.body-svg .organ');
+    if(t) show(t.dataset.tip,e.clientX,e.clientY);
+    else if(o){const d=ORGANS[o.dataset.organ];show(`<b>${d.name}</b><br>${d.role}<br><span style="color:var(--dim)">Click for details</span>`,e.clientX,e.clientY);}
+    else tip.classList.remove('show');
+  });
+  // keyboard: terms are focusable
+  $$('[data-tip]').forEach(t=>{t.tabIndex=0;t.addEventListener('focus',()=>{const r=t.getBoundingClientRect();show(t.dataset.tip,r.left,r.bottom);});t.addEventListener('blur',()=>tip.classList.remove('show'));});
+  document.addEventListener('click',e=>{
+    const o=e.target.closest&&e.target.closest('.body-svg .organ');
+    if(o&&!e.target.closest('#miniDiagram')){openOrgan(o.dataset.organ);tip.classList.remove('show');}
+  });
+  $('#opClose').addEventListener('click',closeOrgan);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOrgan();closeMap();}});
+}
+
+/* ---------- Mobile map overlay ---------- */
+function openMap(){$('#aside').classList.add('open');$('#mapBackdrop').classList.add('show');$('#closeMap').style.display='flex';$('#mapHint').style.display='none';}
+function closeMap(){$('#aside').classList.remove('open');$('#mapBackdrop').classList.remove('show');$('#closeMap').style.display='none';$('#mapHint').style.display='';}
+
+/* ---------- Play / pause ---------- */
+function setPaused(p){
+  STATE.paused=p;document.body.classList.toggle('paused',p);
+  $('#playBtn').setAttribute('aria-pressed',p);
+  $('#playLbl').textContent=p?'Play':'Pause';
+  $('#playIcon').innerHTML=p?'<path d="M4 2 L14 8 L4 14Z" fill="currentColor"/>':'<rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/>';
+}
+
+/* ---------- Starfield background (canvas, very light) ---------- */
+function initStars(){
+  const cv=$('#stars'),ctx=cv.getContext('2d');let stars=[];
+  const size=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+    stars=Array.from({length:Math.round(innerWidth*innerHeight/9000)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.3*devicePixelRatio+.2,p:Math.random()*6.28}));};
+  size();addEventListener('resize',size);
+  const draw=t=>{ctx.clearRect(0,0,cv.width,cv.height);
+    stars.forEach(s=>{const a=.25+.35*(STATE.paused||STATE.reduced?.5:(Math.sin(t/900+s.p)+1)/2);ctx.fillStyle=`rgba(190,215,255,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();});
+    requestAnimationFrame(draw);};
+  requestAnimationFrame(draw);
+}
+
+/* ---------- Boot ---------- */
+function init(){
+  buildNav();buildStages();buildFood();
+  BODY.init();HERO.init();SUMMARY.init();
+  setFood(STATE.food);
+  initTooltips();initStars();
+
+  // scenes run only while on screen; restart from t=0 when they re-enter
+  const io=new IntersectionObserver(entries=>entries.forEach(en=>{
+    const sc=SCENES.find(s=>s.svg===en.target);if(!sc)return;
+    if(en.isIntersecting&&!sc.visible){if(sc.left){sc.t=0;}sc.visible=true;}
+    else if(!en.isIntersecting&&sc.visible){sc.visible=false;sc.left=true;}
+  }),{threshold:.15});
+  SCENES.forEach(s=>io.observe(s.svg));
+  // reveal-on-scroll
+  const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.08,rootMargin:'0px 0px -5% 0px'});
+  $$('.reveal').forEach(r=>rio.observe(r));
+
+  let ticking=false;
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{trackScroll();ticking=false;});}},{passive:true});
+  addEventListener('resize',trackScroll);
+
+  $('#startBtn').addEventListener('click',()=>goTo('s-food'));
+  $('#restartBtn').addEventListener('click',()=>{scrollTo({top:0,behavior:STATE.reduced?'auto':'smooth'});});
+  $('#playBtn').addEventListener('click',()=>setPaused(!STATE.paused));
+  $('#openMap').addEventListener('click',openMap);$('#miniDiagram').addEventListener('click',openMap);
+  $('#closeMap').addEventListener('click',closeMap);$('#mapBackdrop').addEventListener('click',closeMap);
+
+  // Reduced motion: start paused; every scene already shows a pre-warmed still frame
+  if(STATE.reduced) setPaused(true);
+  trackScroll();
+  requestAnimationFrame(loop);
+}
+/* scene-specific CSS hooks for the nutrient toggles */
+document.head.insertAdjacentHTML('beforeend','<style>.hide-carb .p-carb,.hide-protein .p-protein,.hide-fat .p-fat,.hide-fibre .p-fibre{display:none}</style>');
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
