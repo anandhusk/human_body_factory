@@ -323,6 +323,10 @@ a{color:var(--cyan)}
 .finale{margin:70px auto 0;max-width:980px;text-align:center;font-family:var(--font-head);font-size:clamp(24px,3vw,38px);line-height:1.3;font-weight:600}
 .finale span{background:linear-gradient(100deg,#9fe9ff,#b9a4ff,#ff9bc8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .restart{display:block;margin:30px auto 0}
+.tour-cta{margin:60px auto 0;text-align:center;padding:34px 20px;border-radius:28px;border:1px solid rgba(77,225,255,.3);
+  background:radial-gradient(80% 120% at 50% 0%,rgba(77,225,255,.14),rgba(155,123,255,.06) 60%,transparent);max-width:820px}
+.tour-cta p{margin:0 0 4px;font-family:var(--font-head);font-size:clamp(20px,2.4vw,28px);font-weight:600}
+.tour-cta .cta{margin-top:18px}
 footer{text-align:center;color:var(--dim);font-size:12.5px;padding:30px 20px 50px;max-width:880px;margin:0 auto}
 
 /* =====================================================================
@@ -450,6 +454,43 @@ body.paused .paused-flag{display:inline}
   <div class="scroll-hint" aria-hidden="true"><i></i>Scroll</div>
 </section>
 
+<!-- ============ BIG-PICTURE OVERVIEW (right after the hero) ============ -->
+<section class="summary overview" id="s-overview" data-stage="overview">
+  <div class="reveal">
+    <div class="eyebrow">The big picture · one meal, ten departments</div>
+    <h2 style="font-size:clamp(34px,4.6vw,60px);line-height:1.05;margin-top:10px">What happened to the meal?</h2>
+    <p style="color:var(--muted);max-width:720px;font-size:17px">Your body runs like a factory. Here is every department and pathway at once. Hover or tap a department to light it up, then scroll down to tour each one in detail.</p>
+  </div>
+  <div class="summary-grid">
+    <div class="panel summary-body" id="summaryDiagram"></div>
+    <div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+  <div class="outputs">
+    <div class="output reveal" style="--oc:var(--carb)">
+      <svg viewBox="0 0 44 44"><polygon points="22,4 38,13 38,31 22,40 6,31 6,13" fill="none" stroke="var(--carb)" stroke-width="3"/><circle cx="22" cy="22" r="6" fill="var(--carb)"/></svg>
+      <h3>Useful nutrients</h3><p>Used for energy, growth and repair.</p>
+      <div class="route">Small intestine → blood &amp; lymph → liver → cells</div>
+    </div>
+    <div class="output reveal" style="--oc:var(--fibre)">
+      <svg viewBox="0 0 44 44"><path d="M8 30c0-8 6-10 10-10s4-8 10-8 8 6 8 10-2 12-14 12S8 36 8 30z" fill="var(--fibre)"/></svg>
+      <h3>Digestive waste</h3><p>Undigested material and gut bacteria, removed through bowel movements.</p>
+      <div class="route">Large intestine → rectum → anus</div>
+    </div>
+    <div class="output reveal" style="--oc:var(--urine)">
+      <svg viewBox="0 0 44 44"><circle cx="14" cy="16" r="6" fill="var(--co2)"/><circle cx="30" cy="14" r="4" fill="var(--co2)"/><path d="M22 22c-6 8-8 11-8 14a8 8 0 0016 0c0-3-2-6-8-14z" fill="var(--urine)"/></svg>
+      <h3>Metabolic waste</h3><p>Made by cells as they work: CO₂, urea and more.</p>
+      <div class="route">Lungs (CO₂) · Kidneys (urea, excess salts &amp; water) · other normal excretion</div>
+    </div>
+  </div>
+  <div class="tour-cta">
+    <p>Ready to see each department up close?</p>
+    <button class="cta" id="tourBtn">EXPLORE EACH DEPARTMENT IN DETAIL <span class="arr">↓</span></button>
+  </div>
+</section>
+
+
 <!-- ============ MAIN: sticky body diagram + story ============ -->
 <div class="layout" id="layout">
   <aside class="aside" id="aside" aria-label="Body map and factory dashboard">
@@ -487,59 +528,20 @@ body.paused .paused-flag{display:inline}
     <div class="mobile-strip" id="mobileStrip">
       <button class="mini" id="miniDiagram" aria-label="Open the full body map" style="background:none;border:0;padding:0;cursor:pointer"></button>
       <div class="ms-text">
-        <div class="ms-stage" id="msStage">Choose your meal</div>
+        <div class="ms-stage" id="msStage">Overview</div>
         <div class="ms-act" id="msAct">Scroll to follow the food.</div>
         <div class="prog"><i id="msProg"></i></div>
       </div>
       <button class="btn-icon" id="openMap" style="height:34px">Map</button>
     </div>
 
-    <!-- Food selector -->
-    <section class="section-intro" id="s-food" data-stage="food">
-      <div class="reveal">
-        <div class="eyebrow">Step 0 · Choose your raw material</div>
-        <h2>What are we eating today?</h2>
-        <p>The factory route is the same for every meal, but what gets broken down, and how, depends on the food. Pick one and every department below will tell you what happens to <em>your</em> meal.</p>
-      </div>
-      <div class="food-grid reveal" id="foodGrid" role="radiogroup" aria-label="Choose a food"></div>
-      <div class="panel food-detail reveal" id="foodDetail"></div>
-    </section>
-
     <!-- Stages are generated from data in the script below -->
     <div id="stages"></div>
   </main>
 </div>
 
-<!-- ============ FINAL SUMMARY ============ -->
-<section class="summary" id="s-summary" data-stage="summary">
-  <div class="reveal">
-    <div class="eyebrow">Final report</div>
-    <h2 style="font-size:clamp(34px,4.6vw,60px);line-height:1.05;margin-top:10px">What happened to the meal?</h2>
-    <p style="color:var(--muted);max-width:720px;font-size:17px">Every pathway, running at once. Hover or tap a step to light it up on the body.</p>
-  </div>
-  <div class="summary-grid">
-    <div class="panel summary-body" id="summaryDiagram"></div>
-    <div>
-      <ol class="steps" id="steps"></ol>
-    </div>
-  </div>
-  <div class="outputs">
-    <div class="output reveal" style="--oc:var(--carb)">
-      <svg viewBox="0 0 44 44"><polygon points="22,4 38,13 38,31 22,40 6,31 6,13" fill="none" stroke="var(--carb)" stroke-width="3"/><circle cx="22" cy="22" r="6" fill="var(--carb)"/></svg>
-      <h3>Useful nutrients</h3><p>Used for energy, growth and repair.</p>
-      <div class="route">Small intestine → blood &amp; lymph → liver → cells</div>
-    </div>
-    <div class="output reveal" style="--oc:var(--fibre)">
-      <svg viewBox="0 0 44 44"><path d="M8 30c0-8 6-10 10-10s4-8 10-8 8 6 8 10-2 12-14 12S8 36 8 30z" fill="var(--fibre)"/></svg>
-      <h3>Digestive waste</h3><p>Undigested material and gut bacteria, removed through bowel movements.</p>
-      <div class="route">Large intestine → rectum → anus</div>
-    </div>
-    <div class="output reveal" style="--oc:var(--urine)">
-      <svg viewBox="0 0 44 44"><circle cx="14" cy="16" r="6" fill="var(--co2)"/><circle cx="30" cy="14" r="4" fill="var(--co2)"/><path d="M22 22c-6 8-8 11-8 14a8 8 0 0016 0c0-3-2-6-8-14z" fill="var(--urine)"/></svg>
-      <h3>Metabolic waste</h3><p>Made by cells as they work: CO₂, urea and more.</p>
-      <div class="route">Lungs (CO₂) · Kidneys (urea, excess salts &amp; water) · other normal excretion</div>
-    </div>
-  </div>
+<!-- ============ CLOSING ============ -->
+<section class="summary" id="s-summary" data-stage="summary" style="padding-top:60px">
   <p class="finale reveal"><span>Your body is not just consuming food. It is continuously processing, transforming, distributing and recycling resources to keep you alive.</span></p>
   <button class="cta restart" id="restartBtn">TAKE THE JOURNEY AGAIN <span class="arr">↑</span></button>
 </section>
@@ -834,16 +836,16 @@ const ORGANS = {
 
 /* Final summary steps: each lights up organs and flows on the big map */
 const SUMMARY_STEPS = [
-  {t:'Food enters the mouth',s:'Teeth and saliva start digestion',organs:['mouth'],flows:[],c:'#ffb86b'},
-  {t:'Digestion breaks it into smaller molecules',s:'Stomach, pancreas and bile do the chemistry',organs:['stomach','pancreas','gallbladder'],flows:['bile'],c:'#e8ff5a'},
-  {t:'Nutrients are absorbed in the small intestine',s:'Through villi and microvilli',organs:['small'],flows:[],c:'#ff7aa8'},
-  {t:'Nutrients travel through blood and lymph',s:'Capillaries → portal vein · lacteals → lymph',organs:['small'],flows:['portal','lymph'],c:'#b06cff'},
-  {t:'The liver processes and regulates nutrients',s:'Glucose balance, storage, detox',organs:['liver'],flows:['portal','ivc'],c:'#c06b5a'},
-  {t:'Cells use nutrients to make energy and build tissue',s:'Mitochondria make ATP',organs:['heart','muscles','brain'],flows:['arteries'],c:'#fff27a'},
-  {t:'Undigested material moves through the large intestine',s:'Water recovered, bacteria ferment fibre',organs:['large'],flows:[],c:'#b98552'},
-  {t:'Stool is eliminated',s:'Rectum stores, anus releases',organs:['rectum'],flows:[],c:'#9a7a5a'},
-  {t:'Metabolic wastes are filtered by the kidneys',s:'Urea leaves in urine',organs:['kidneys','bladder','liver'],flows:['renal','urine'],c:'#ffe066'},
-  {t:'Carbon dioxide is removed through the lungs',s:'Breathed out with every exhalation',organs:['lungs','muscles'],flows:['co2'],c:'#aab6cc'}
+  {t:'Food enters the mouth',s:'Raw material receiving & crushing department',organs:['mouth'],flows:[],c:'#ffb86b'},
+  {t:'Digestion breaks it into smaller molecules',s:'Mixing tank + specialised chemical supply units',organs:['stomach','pancreas','gallbladder'],flows:['bile'],c:'#e8ff5a'},
+  {t:'Nutrients are absorbed in the small intestine',s:'Nutrient extraction & sorting department',organs:['small'],flows:[],c:'#ff7aa8'},
+  {t:'Nutrients travel through blood and lymph',s:'Distribution & logistics network',organs:['small'],flows:['portal','lymph'],c:'#b06cff'},
+  {t:'The liver processes and regulates nutrients',s:'Central quality-control centre',organs:['liver'],flows:['portal','ivc'],c:'#c06b5a'},
+  {t:'Cells use nutrients to make energy and build tissue',s:'Individual production units (power plants)',organs:['heart','muscles','brain'],flows:['arteries'],c:'#fff27a'},
+  {t:'Undigested material moves through the large intestine',s:'Water recovery & recycling department',organs:['large'],flows:[],c:'#b98552'},
+  {t:'Stool is eliminated',s:'Waste storage & disposal department',organs:['rectum'],flows:[],c:'#9a7a5a'},
+  {t:'Metabolic wastes are filtered by the kidneys',s:'Water purification & blood filtration plant',organs:['kidneys','bladder','liver'],flows:['renal','urine'],c:'#ffe066'},
+  {t:'Carbon dioxide is removed through the lungs',s:'Exhaust vents for the energy plants',organs:['lungs','muscles'],flows:['co2'],c:'#aab6cc'}
 ];
 
 /* ------------------------------------------------------------------ */
@@ -2039,8 +2041,8 @@ const SUMMARY={
 /* ---------- Food selector ---------- */
 function buildFood(){
   const grid=$('#foodGrid');
-  grid.innerHTML=Object.entries(FOODS).map(([id,f])=>`<button class="food-card" role="radio" aria-checked="false" data-food="${id}">${foodIcon(id)}<b>${f.name}</b><small>${f.sub}</small></button>`).join('');
-  $$('.food-card',grid).forEach(b=>b.addEventListener('click',()=>setFood(b.dataset.food)));
+  if(grid){grid.innerHTML=Object.entries(FOODS).map(([id,f])=>`<button class="food-card" role="radio" aria-checked="false" data-food="${id}">${foodIcon(id)}<b>${f.name}</b><small>${f.sub}</small></button>`).join('');
+  $$('.food-card',grid).forEach(b=>b.addEventListener('click',()=>setFood(b.dataset.food)));}
   $('#dashFood').innerHTML=Object.entries(FOODS).map(([id,f])=>`<option value="${id}">${f.name}</option>`).join('');
   $('#dashFood').addEventListener('change',e=>setFood(e.target.value));
 }
@@ -2053,7 +2055,7 @@ function setFood(id){
     ['var(--protein)','Protein',f.protein>5?'Stomach (pepsin) → small intestine → amino acids into blood':'Very little in this food'],
     ['var(--fat)','Fat',f.fat>5?'Bile + lipase in small intestine → chylomicrons into lymph':'Very little in this food'],
     ['var(--fibre)','Fibre',['apple','bread','burger'].includes(id)?'Not digested by us → fermented by bacteria in the large intestine':'Little or none']];
-  $('#foodDetail').innerHTML=`
+  if($('#foodDetail')) $('#foodDetail').innerHTML=`
     <div><div style="display:flex;align-items:center;gap:14px">${foodIcon(id).replace('<svg','<svg style="width:64px;height:64px"')}<div><h3>${f.name}</h3><div style="color:var(--muted);font-size:14px">${f.sub}</div></div></div>
       <p style="margin-top:12px">${f.summary}</p>
       <div class="tags">${f.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>
@@ -2092,19 +2094,20 @@ function trackScroll(){
   const id=cur?cur.dataset.stage:null;
   if(id!==activeId){activeId=id;onStage(id);}
   updateProgressOnly();
-  SUMMARY.visible=cur&&cur.dataset.stage==='summary';
+  {const r=$('#s-overview').getBoundingClientRect();SUMMARY.visible=r.bottom>0&&r.top<vh;}
 }
 function onStage(id){
   STATE.stage=id;const s=STAGES.find(x=>x.id===id);
   if(s){BODY.set(s.organs,s.flows,s.token);}
   else if(id==='summary'){BODY.set(['mouth','stomach','small','large','liver','heart','kidneys','lungs'],['portal','lymph','arteries','ivc','co2','urine','renal','bile'],'anus');}
   else if(id==='food'){BODY.set(['mouth'],[],'mouth');}
+  else if(id==='overview'){BODY.set([],[],null);}
   else BODY.set([],[],null);
   const nav=s?s.nav:null;const ni=NAVS.indexOf(nav);
   $$('.chip').forEach((c,i)=>{c.classList.toggle('active',c.dataset.nav===nav);c.classList.toggle('done',ni>=0&&i<ni||id==='summary');});
   const act=$('.chip.active');if(act){const cont=$('#chips');cont.scrollTo({left:act.offsetLeft-cont.clientWidth/2+act.clientWidth/2,behavior:'smooth'});}
   $('#nowLabel').textContent=s?s.now:id==='summary'?'Summary: all pathways running together.':id==='food'?'Choose a meal. It will enter at the mouth.':'Scroll to start the tour.';
-  $('#msStage').textContent=s?`${s.num==='+'?'Plant':'Stage '+s.num} · ${s.name}`:id==='summary'?'Final report':'Choose your meal';
+  $('#msStage').textContent=s?`${s.num==='+'?'Plant':'Stage '+s.num} · ${s.name}`:id==='summary'?'Final report':'Overview';
   $('#msAct').textContent=s?s.now:'Scroll to follow the food.';
   updateDashboard();
 }
@@ -2200,7 +2203,8 @@ function init(){
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{trackScroll();ticking=false;});}},{passive:true});
   addEventListener('resize',trackScroll);
 
-  $('#startBtn').addEventListener('click',()=>goTo('s-food'));
+  $('#startBtn').addEventListener('click',()=>goTo('s-overview'));
+  $('#tourBtn').addEventListener('click',()=>goTo('s-mouth'));
   $('#restartBtn').addEventListener('click',()=>{scrollTo({top:0,behavior:STATE.reduced?'auto':'smooth'});});
   $('#playBtn').addEventListener('click',()=>setPaused(!STATE.paused));
   $('#openMap').addEventListener('click',openMap);$('#miniDiagram').addEventListener('click',openMap);
